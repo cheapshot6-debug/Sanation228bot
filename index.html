@@ -189,9 +189,15 @@
 
 <script>
 (function() {
-  const tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
+  // Безопасная инициализация Telegram WebApp
+  const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
   if (tg) {
-    try { tg.ready(); tg.expand(); } catch (e) {}
+    try {
+      tg.ready();
+      tg.expand();
+    } catch (e) {
+      console.warn("Telegram API error:", e);
+    }
   }
 
   const INIT_STATE = {
@@ -210,6 +216,7 @@
 
   function showToast(msg) {
     const t = document.getElementById('toast');
+    if (!t) return;
     t.innerText = msg;
     t.style.display = 'block';
     clearTimeout(window._toastTimer);
@@ -226,37 +233,64 @@
     return Number(num).toLocaleString('ru-RU', { minimumFractionDigits: 0, maximumFractionDigits: 2 }) + ' ₽';
   }
 
+  // Сохранение: LocalStorage (основное) + попытка CloudStorage (если доступно)
   function saveState() {
     const raw = JSON.stringify(state);
-    try { localStorage.setItem('sanation_v2', raw); } catch (e) {}
-    if (tg && tg.CloudStorage) {
-      try { tg.CloudStorage.setItem('sanation_v2', raw, function() {}); } catch (e) {}
+    try {
+      localStorage.setItem('sanation_v2', raw);
+    } catch (e) {
+      console.warn("LocalStorage error:", e);
+    }
+    
+    if (tg && tg.CloudStorage && typeof tg.CloudStorage.setItem === 'function') {
+      try {
+        tg.CloudStorage.setItem('sanation_v2', raw, function(err) {
+          if (err) console.warn("CloudStorage save error:", err);
+        });
+      } catch (e) {
+        console.warn("CloudStorage API error:", e);
+      }
     }
     updateBackupBox();
     render();
   }
 
   function loadState() {
-    const loc = localStorage.getItem('sanation_v2') || localStorage.getItem('sanation_v1');
-    if (loc) {
-      try { state = Object.assign({}, INIT_STATE, JSON.parse(loc)); } catch (e) {}
+    let loaded = false;
+    
+    // 1. Пытаемся загрузить из LocalStorage (мгновенно)
+    try {
+      const loc = localStorage.getItem('sanation_v2') || localStorage.getItem('sanation_v1');
+      if (loc) {
+        state = Object.assign({}, INIT_STATE, JSON.parse(loc));
+        loaded = true;
+      }
+    } catch (e) {
+      console.warn("LocalStorage load error:", e);
     }
+
     updateBackupBox();
     render();
 
-    if (tg && tg.CloudStorage) {
+    // 2. Пытаемся загрузить из CloudStorage (асинхронно, перезаписываем если есть)
+    if (tg && tg.CloudStorage && typeof tg.CloudStorage.getItem === 'function') {
       try {
         tg.CloudStorage.getItem('sanation_v2', function(err, val) {
           if (!err && val) {
             try {
-              state = Object.assign({}, INIT_STATE, JSON.parse(val));
+              const cloudState = JSON.parse(val);
+              state = Object.assign({}, INIT_STATE, cloudState);
               localStorage.setItem('sanation_v2', val);
               updateBackupBox();
               render();
-            } catch (e) {}
+            } catch (e) {
+              console.warn("CloudStorage parse error:", e);
+            }
           }
         });
-      } catch (e) {}
+      } catch (e) {
+        console.warn("CloudStorage load API error:", e);
+      }
     }
   }
 
@@ -392,7 +426,7 @@
     showToast('Последняя запись отменена');
   });
 
-  // Сброс месяца (без window.confirm, который блокируется в Telegram)
+  // Сброс месяца
   document.getElementById('btn-ask-month-reset').addEventListener('click', function() {
     document.getElementById('confirm-month-box').style.display = 'block';
   });
@@ -427,16 +461,22 @@
     box.value = JSON.stringify(state);
     box.select();
     box.setSelectionRange(0, 99999);
+    
+    function fallbackCopy() {
+      try {
+        document.execCommand('copy');
+        showToast('Код архива скопирован');
+      } catch (e) {
+        showToast('Не удалось скопировать. Выделите текст вручную.');
+      }
+    }
+
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(box.value).then(function() {
         showToast('Код архива скопирован! Вставьте в Избранное');
-      }).catch(function() {
-        document.execCommand('copy');
-        showToast('Код архива скопирован');
-      });
+      }).catch(fallbackCopy);
     } else {
-      document.execCommand('copy');
-      showToast('Код архива скопирован');
+      fallbackCopy();
     }
   });
 
@@ -461,7 +501,7 @@
     }
   });
 
-  // Экспорт CSV (с запасным копированием в буфер, если WebView блокирует загрузку файлов)
+  // Экспорт CSV
   document.getElementById('btn-export-csv').addEventListener('click', function() {
     let csv = 'Дата;Операция;Тип;Сумма\n';
     state.history.forEach(function(h) {
@@ -483,6 +523,7 @@
     }
   });
 
+  // Инициализация
   loadState();
 })();
 </script>
