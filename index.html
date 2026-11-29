@@ -18,9 +18,10 @@
       --red: #ff453a;
     }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { margin: 0; padding: 14px; background: var(--bg); color: var(--text); padding-bottom: 90px; }
+    body { margin: 0; padding: 14px; background: var(--bg); color: var(--text); padding-bottom: 80px; }
     h2 { font-size: 16px; margin: 0 0 10px; }
     .card { background: var(--sec-bg); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+    .card-highlight { border: 1.5px solid var(--btn); }
     .row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 8px; }
     .label { font-size: 13px; color: var(--hint); }
     .big-val { font-size: 22px; font-weight: 800; margin: 4px 0; }
@@ -32,174 +33,203 @@
       touch-action: manipulation;
     }
     button:active { opacity: 0.75; }
-    button.sec { background: rgba(128,128,128,0.22); color: var(--text); }
-    button.danger { background: rgba(255,69,58,0.2); color: var(--red); }
-    .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    button.sec { background: rgba(128,128,128,0.18); color: var(--text); }
+    button.danger { background: rgba(255,69,58,0.18); color: var(--red); }
+    button.small { padding: 7px 10px; font-size: 12px; width: auto; }
     input, select, textarea {
       width: 100%; padding: 11px; border-radius: 10px; border: 1px solid rgba(128,128,128,0.3);
       background: var(--bg); color: var(--text); font-size: 15px; margin-bottom: 10px;
     }
     .tabs { display: flex; gap: 6px; margin-bottom: 14px; }
     .tab {
-      flex: 1; padding: 10px 6px; text-align: center; border-radius: 10px;
+      flex: 1; padding: 10px 4px; text-align: center; border-radius: 10px;
       background: var(--sec-bg); font-size: 13px; font-weight: 600; cursor: pointer;
       user-select: none; touch-action: manipulation;
     }
     .tab.active { background: var(--btn); color: var(--btn-text); }
-    .hist-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid rgba(128,128,128,0.15); font-size: 13px; }
-    .badge { padding: 3px 7px; border-radius: 6px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+    .hist-item { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid rgba(128,128,128,0.15); font-size: 13px; }
+    .badge { padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; white-space: nowrap; }
     .b-red { background: rgba(255,69,58,0.2); color: var(--red); }
     .b-green { background: rgba(48,209,88,0.2); color: var(--green); }
+    .b-blue { background: rgba(46,166,255,0.2); color: var(--btn); }
+    .confirm-box { display: none; background: rgba(255,69,58,0.12); border: 1px solid rgba(255,69,58,0.35); border-radius: 10px; padding: 10px; margin-top: 8px; }
+    .confirm-btns { display: flex; gap: 8px; margin-top: 8px; }
     .toast {
-      position: fixed; bottom: 20px; left: 14px; right: 14px;
-      background: #2c2c2e; color: #fff; padding: 12px 16px; border-radius: 12px;
-      font-size: 14px; font-weight: 600; text-align: center; z-index: 9999;
-      box-shadow: 0 4px 16px rgba(0,0,0,0.4); display: none;
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: #2c2c2e; color: #fff; padding: 10px 18px; border-radius: 20px;
+      font-size: 13px; font-weight: 600; z-index: 999; opacity: 0; pointer-events: none;
+      transition: opacity 0.25s; box-shadow: 0 4px 14px rgba(0,0,0,0.4);
     }
-    .confirm-box {
-      background: rgba(255,69,58,0.12); border: 1px solid rgba(255,69,58,0.4);
-      border-radius: 10px; padding: 10px; margin-top: 8px; display: none;
+    .toast.show { opacity: 1; }
+    .pay-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 9px 0; border-bottom: 1px solid rgba(128,128,128,0.15);
+    }
+    .pay-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .pay-title { font-size: 14px; font-weight: 600; }
+    .pay-sub { font-size: 11px; color: var(--hint); margin-top: 2px; }
+    .pay-sum { font-size: 15px; font-weight: 800; text-align: right; }
+    .mode-switch {
+      display: flex; background: rgba(128,128,128,0.18); border-radius: 10px; padding: 3px; margin-bottom: 12px;
+    }
+    .mode-btn {
+      flex: 1; padding: 8px; text-align: center; border-radius: 8px; font-size: 12px; font-weight: 700;
+      cursor: pointer; color: var(--hint); transition: all 0.2s;
+    }
+    .mode-btn.active { background: var(--btn); color: var(--btn-text); }
+    .hint-box {
+      background: rgba(46,166,255,0.12); border-left: 3px solid var(--btn);
+      padding: 8px 10px; border-radius: 6px; font-size: 12px; line-height: 1.4; margin-top: 8px;
     }
   </style>
 </head>
 <body>
 
-  <div id="toast" class="toast"></div>
+  <div id="toast" class="toast">Сохранено</div>
 
   <div class="tabs">
-    <div class="tab active" data-tab="dash">Дашборд</div>
+    <div class="tab active" data-tab="dash">Что платить</div>
     <div class="tab" data-tab="add">+ Факт</div>
     <div class="tab" data-tab="hist">История</div>
     <div class="tab" data-tab="backup">Архив</div>
   </div>
 
-  <!-- ВКЛАДКА 1: ДАШБОРД -->
-  <div id="tab-dash" class="tab-content">
+  <!-- ВКЛАДКА 1: ДАШБОРД И ИНСТРУКЦИЯ ПО ПЛАТЕЖАМ -->
+  <div id="tab-dash">
+
+    <!-- БЛОК: КОНКРЕТНАЯ ИНСТРУКЦИЯ НА ЭТОТ МЕСЯЦ -->
+    <div class="card card-highlight">
+      <div class="row">
+        <h2>📋 Куда перевести деньги в этом месяце</h2>
+      </div>
+
+      <div class="mode-switch">
+        <div class="mode-btn active" id="mode-regular">Обычный мес. (155к)</div>
+        <div class="mode-btn" id="mode-bonus">С премией +75к (230к)</div>
+      </div>
+
+      <div id="monthly-plan-list"></div>
+
+      <div class="hint-box" id="plan-advice">
+        Пока не закрыта кредитка (55%), в ремонт платим только обязательные <b>13 480 ₽</b>, а всё свободное кидаем в кредитку!
+      </div>
+    </div>
+
+    <!-- ЛИМИТ 18 000 -->
     <div class="card">
       <div class="row">
-        <span class="label">Жёсткий лимит (Дом / Еда / Быт)</span>
+        <span class="label">🛒 На жизнь: Еда домой / Быт / Питомцы</span>
         <span class="badge b-green" id="daily-limit">600 ₽/день</span>
       </div>
       <div class="big-val" id="limit-left">18 000 ₽</div>
-      <div class="label">Потрачено: <b id="limit-spent">0 ₽</b> из 18 000 ₽</div>
+      <div class="label">Потрачено: <b id="limit-spent">0 ₽</b> из 18 000 ₽ (держись!)</div>
       <div class="bar-bg"><div class="bar-fill" id="limit-bar" style="width: 100%"></div></div>
-      <button type="button" class="sec" id="btn-ask-month-reset" style="margin-top:8px; padding:9px; font-size:12px;">Закрыть месяц и обнулить 18 000 ₽</button>
-      <div id="confirm-month-box" class="confirm-box">
-        <div style="font-size:12px; margin-bottom:8px;">Сбросить потраченное до 0 ₽ для нового месяца?</div>
-        <div class="btn-grid">
-          <button type="button" id="btn-do-month-reset" style="padding:8px; font-size:12px;">Да, новый месяц</button>
-          <button type="button" class="sec" id="btn-cancel-month-reset" style="padding:8px; font-size:12px;">Отмена</button>
+      <button type="button" class="sec small" style="margin-top:6px;" id="btn-ask-month">Сбросить лимит (1-е число месяца)</button>
+      <div class="confirm-box" id="confirm-month">
+        <div style="font-size:12px;">Начался новый месяц? Обнулить траты до 18 000 ₽?</div>
+        <div class="confirm-btns">
+          <button type="button" class="small" id="btn-yes-month">Да, новый месяц</button>
+          <button type="button" class="sec small" id="btn-no-month">Отмена</button>
         </div>
       </div>
     </div>
 
+    <!-- КРЕДИТКА 55% -->
     <div class="card">
       <div class="row">
-        <span class="label">Приоритет №1: Кредитка Т-Банк (55%)</span>
+        <span class="label">🔥 Долг №1: Кредитка Т-Банк (55%)</span>
         <span class="badge b-red">Цель: I кв. 2027</span>
       </div>
       <div class="big-val" id="cc-debt">448 406,44 ₽</div>
-      <div class="label">Проценты/мес: <b id="cc-interest">~20 552 ₽</b> · Мин. платёж: 31 600 ₽</div>
+      <div class="label">Сгорает на процентах: <b id="cc-interest">~20 552 ₽/мес</b></div>
       <div class="bar-bg"><div class="bar-fill" id="cc-bar" style="width: 0%"></div></div>
     </div>
 
+    <!-- РЕМОНТ АВТО 28.08% -->
     <div class="card">
       <div class="row">
-        <span class="label">Приоритет №2: Ремонт авто (28,08%)</span>
+        <span class="label">🔧 Долг №2: Ремонт авто (28,08%)</span>
         <span class="badge b-red">Списание 22-го</span>
       </div>
       <div class="big-val" id="loan-debt">257 318,91 ₽</div>
-      <div class="label">Обязательный платёж: 13 480 ₽ · Цель: <b>22.06.2027</b></div>
+      <div class="label">Закроем полностью: <b>22 июня 2027 г.</b></div>
       <div class="bar-bg"><div class="bar-fill" id="loan-bar" style="width: 0%"></div></div>
     </div>
 
+    <!-- КОПИЛКА JIMNY -->
     <div class="card">
       <div class="row">
-        <span class="label">Копилка на Suzuki Jimny (после долгов)</span>
-        <span class="badge b-green">Авто-цель</span>
+        <span class="label">🚗 Копилка на Suzuki Jimny</span>
+        <span class="badge b-green">Цель: 600 000 ₽</span>
       </div>
       <div class="big-val" id="jimny-saved">0 ₽</div>
-      <div class="label">Ориентир личных накоплений к 2028: <b>600 000 ₽</b></div>
+      <div class="label">Старт накоплений после закрытия кредитов</div>
       <div class="bar-bg"><div class="bar-fill" id="jimny-bar" style="width: 0%"></div></div>
     </div>
   </div>
 
   <!-- ВКЛАДКА 2: ВВОД ФАКТА -->
-  <div id="tab-add" class="tab-content" style="display:none;">
+  <div id="tab-add" style="display:none;">
     <div class="card">
-      <h2>Записать расход из лимита 18 000 ₽</h2>
-      <input type="text" id="exp-amount" placeholder="Сумма в рублях (например: 850)" inputmode="decimal" />
-      <input type="text" id="exp-note" placeholder="Комментарий (Пятёрочка, корм, быт...)" />
-      <button type="button" id="btn-add-exp">Списать из лимита</button>
+      <h2>🛒 Купил продукты / быт (из 18 000 ₽)</h2>
+      <input type="number" id="exp-amount" placeholder="Сколько потратил (₽)" inputmode="decimal" />
+      <input type="text" id="exp-note" placeholder="На что (Пятёрочка, корм, химия...)" />
+      <button type="button" id="btn-save-exp">Списать из лимита 18 000 ₽</button>
     </div>
 
     <div class="card">
-      <h2>Внести платёж по долгу или в копилку</h2>
+      <h2>💸 Закинул деньги в долг или копилку</h2>
+      <div class="label" style="margin-bottom:8px;">Важно: пиши сюда только сумму, на которую <b>уменьшился сам долг</b> (посмотри новый остаток в приложении банка после списания).</div>
       <select id="pay-target">
-        <option value="cc">Кредитка Т-Банк (55%) — уменьшить тело</option>
-        <option value="loan">Кредит на ремонт (28,08%) — тело долга</option>
-        <option value="jimny">Пополнить копилку на Suzuki Jimny</option>
+        <option value="cc">💳 Кредитка Т-Банк (55%)</option>
+        <option value="loan">🔧 Кредит на ремонт (28,08%)</option>
+        <option value="jimny">🚗 Копилка на Suzuki Jimny</option>
       </select>
-      <input type="text" id="pay-amount" placeholder="Сумма погашения тела долга (₽)" inputmode="decimal" />
-      <button type="button" id="btn-add-pay">Зафиксировать прогресс</button>
+      <input type="number" id="pay-amount" placeholder="На сколько уменьшился долг (₽)" inputmode="decimal" />
+      <button type="button" id="btn-save-pay">Записать в прогресс</button>
     </div>
   </div>
 
   <!-- ВКЛАДКА 3: ИСТОРИЯ -->
-  <div id="tab-hist" class="tab-content" style="display:none;">
+  <div id="tab-hist" style="display:none;">
     <div class="card">
       <div class="row">
         <h2>Журнал операций</h2>
-        <button type="button" class="sec" id="btn-undo-last" style="width:auto; padding:6px 10px; font-size:12px;">Отменить последнюю</button>
+        <button type="button" class="sec small" id="btn-undo">Отменить последнюю</button>
       </div>
       <div id="hist-list"></div>
+      <button type="button" class="danger" style="margin-top:16px;" id="btn-ask-reset">Сбросить всё к старту</button>
+      <div class="confirm-box" id="confirm-reset">
+        <div style="font-size:12px;">Точно удалить всю историю и вернуть долги к стартовым цифрам?</div>
+        <div class="confirm-btns">
+          <button type="button" class="danger small" id="btn-yes-reset">Да, сбросить</button>
+          <button type="button" class="sec small" id="btn-no-reset">Отмена</button>
+        </div>
+      </div>
     </div>
   </div>
 
-  <!-- ВКЛАДКА 4: АРХИВАЦИЯ И РЕЗЕРВ -->
-  <div id="tab-backup" class="tab-content" style="display:none;">
+  <!-- ВКЛАДКА 4: АРХИВ -->
+  <div id="tab-backup" style="display:none;">
     <div class="card">
-      <h2>1. Код резервной копии (JSON)</h2>
-      <div class="label" style="margin-bottom:8px;">Нажмите «Скопировать архив» и отправьте код себе в «Избранное» в Telegram. Так вы никогда не потеряете данные.</div>
+      <h2>Резервная копия</h2>
+      <p class="label" style="margin-top:0;">Данные сохраняются в облако Telegram. Раз в месяц копируй этот код и кидай себе в «Избранное».</p>
       <textarea id="backup-box" rows="5" placeholder="Здесь появится код резервной копии..."></textarea>
-      <div class="btn-grid">
-        <button type="button" id="btn-copy-backup">Скопировать архив</button>
-        <button type="button" class="sec" id="btn-restore-backup">Восстановить из кода</button>
-      </div>
-    </div>
-
-    <div class="card">
-      <h2>2. Выгрузка отчёта для Excel</h2>
-      <div class="label" style="margin-bottom:8px;">Формирует таблицу операций с разделителем «;» для открытия в Excel.</div>
-      <button type="button" class="sec" id="btn-export-csv">Скачать / скопировать CSV</button>
-    </div>
-
-    <div class="card">
-      <h2>3. Полный сброс</h2>
-      <button type="button" class="danger" id="btn-ask-full-reset">Сбросить все цифры к началу плана</button>
-      <div id="confirm-full-box" class="confirm-box">
-        <div style="font-size:12px; margin-bottom:8px;">Точно обнулить историю и вернуть стартовые долги (448 406 ₽ и 257 318 ₽)?</div>
-        <div class="btn-grid">
-          <button type="button" class="danger" id="btn-do-full-reset" style="padding:8px; font-size:12px;">Да, сбросить всё</button>
-          <button type="button" class="sec" id="btn-cancel-full-reset" style="padding:8px; font-size:12px;">Отмена</button>
-        </div>
+      <div style="display:flex; gap:8px;">
+        <button type="button" id="btn-export-json">Скопировать код</button>
+        <button type="button" class="sec" id="btn-import-json">Восстановить</button>
       </div>
     </div>
   </div>
 
 <script>
 (function() {
-  // Безопасная инициализация Telegram WebApp
   const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
   if (tg) {
-    try {
-      tg.ready();
-      tg.expand();
-    } catch (e) {
-      console.warn("Telegram API error:", e);
-    }
+    try { tg.ready(); tg.expand(); } catch (e) {}
   }
 
+  const STORAGE_KEY = 'sanation_v3';
   const INIT_STATE = {
     limitMax: 18000,
     limitSpent: 0,
@@ -209,6 +239,7 @@
     loanDebt: 257318.91,
     jimnyTarget: 600000,
     jimnySaved: 0,
+    bonusMode: false,
     history: []
   };
 
@@ -216,131 +247,149 @@
 
   function showToast(msg) {
     const t = document.getElementById('toast');
-    if (!t) return;
-    t.innerText = msg;
-    t.style.display = 'block';
-    clearTimeout(window._toastTimer);
-    window._toastTimer = setTimeout(function() { t.style.display = 'none'; }, 2600);
-  }
-
-  function parseAmount(raw) {
-    if (!raw) return NaN;
-    const cleaned = String(raw).replace(/\s+/g, '').replace(',', '.');
-    return parseFloat(cleaned);
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(function() { t.classList.remove('show'); }, 2200);
   }
 
   function fmt(num) {
     return Number(num).toLocaleString('ru-RU', { minimumFractionDigits: 0, maximumFractionDigits: 2 }) + ' ₽';
   }
 
-  // Сохранение: LocalStorage (основное) + попытка CloudStorage (если доступно)
-  function saveState() {
+  function saveState(msg) {
     const raw = JSON.stringify(state);
-    try {
-      localStorage.setItem('sanation_v2', raw);
-    } catch (e) {
-      console.warn("LocalStorage error:", e);
+    try { localStorage.setItem(STORAGE_KEY, raw); } catch (e) {}
+    if (tg && tg.CloudStorage) {
+      try { tg.CloudStorage.setItem(STORAGE_KEY, raw, function() {}); } catch (e) {}
     }
-    
-    if (tg && tg.CloudStorage && typeof tg.CloudStorage.setItem === 'function') {
-      try {
-        tg.CloudStorage.setItem('sanation_v2', raw, function(err) {
-          if (err) console.warn("CloudStorage save error:", err);
-        });
-      } catch (e) {
-        console.warn("CloudStorage API error:", e);
-      }
-    }
-    updateBackupBox();
     render();
+    if (msg) showToast(msg);
   }
 
   function loadState() {
-    let loaded = false;
-    
-    // 1. Пытаемся загрузить из LocalStorage (мгновенно)
+    let loadedLocal = false;
     try {
-      const loc = localStorage.getItem('sanation_v2') || localStorage.getItem('sanation_v1');
+      const loc = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('sanation_v2');
       if (loc) {
         state = Object.assign({}, INIT_STATE, JSON.parse(loc));
-        loaded = true;
+        loadedLocal = true;
       }
-    } catch (e) {
-      console.warn("LocalStorage load error:", e);
-    }
-
-    updateBackupBox();
+    } catch (e) {}
     render();
 
-    // 2. Пытаемся загрузить из CloudStorage (асинхронно, перезаписываем если есть)
-    if (tg && tg.CloudStorage && typeof tg.CloudStorage.getItem === 'function') {
+    if (tg && tg.CloudStorage) {
       try {
-        tg.CloudStorage.getItem('sanation_v2', function(err, val) {
+        tg.CloudStorage.getItem(STORAGE_KEY, function(err, val) {
           if (!err && val) {
-            try {
-              const cloudState = JSON.parse(val);
-              state = Object.assign({}, INIT_STATE, cloudState);
-              localStorage.setItem('sanation_v2', val);
-              updateBackupBox();
-              render();
-            } catch (e) {
-              console.warn("CloudStorage parse error:", e);
-            }
+            state = Object.assign({}, INIT_STATE, JSON.parse(val));
+            try { localStorage.setItem(STORAGE_KEY, val); } catch (e) {}
+            render();
+          } else if (loadedLocal) {
+            saveState();
           }
         });
-      } catch (e) {
-        console.warn("CloudStorage load API error:", e);
-      }
+      } catch (e) {}
     }
   }
 
-  function updateBackupBox() {
-    const box = document.getElementById('backup-box');
-    if (box) box.value = JSON.stringify(state);
+  function renderMonthlyInstructions() {
+    const isBonus = state.bonusMode;
+    document.getElementById('mode-regular').classList.toggle('active', !isBonus);
+    document.getElementById('mode-bonus').classList.toggle('active', isBonus);
+
+    const strikePool = isBonus ? 130943.23 : 55943.23;
+    let ccPay = 0;
+    let loanPay = 0;
+    let jimnyPay = 0;
+    let advice = '';
+
+    if (state.ccDebt > 0) {
+      // Этап 1: гасим кредитку под 55%, в ремонт отдаем только обязательный платеж 13 480
+      loanPay = state.loanDebt > 0 ? Math.min(13480, state.loanDebt) : 0;
+      ccPay = strikePool - loanPay;
+      advice = '<b>Этап 1 (Атака кредитки 55%):</b> В ремонт плати строго обязательные <b>13 480 ₽</b> (22-го числа). Все остальные свободные деньги (<b>' + fmt(ccPay) + '</b>) закидывай на кредитку!';
+    } else if (state.loanDebt > 0) {
+      // Этап 2: кредитка закрыта, весь ударный поток идет в ремонт 22-го числа
+      loanPay = strikePool;
+      advice = '<b>Этап 2 (Добиваем ремонт за полгода):</b> Кредитка закрыта! 22-го числа нажми «Досрочный платёж» в Т-Банке и внеси всю сумму <b>' + fmt(loanPay) + '</b> (обязательный 13 480 ₽ + досрочно ' + fmt(loanPay - 13480) + ').';
+    } else {
+      // Этап 3: все долги закрыты, копим на Jimny
+      jimnyPay = strikePool;
+      advice = '<b>Этап 3 (Победа над долгами!):</b> Все кредиты Т-Банка закрыты. Переводи <b>' + fmt(jimnyPay) + '</b> на накопительный счёт под процент для покупки Suzuki Jimny!';
+    }
+
+    const rows = [
+      { title: '1. Ипотека', sub: 'Обязательный платёж по графику', sum: '30 265,98 ₽', color: 'var(--text)' },
+      { title: '2. Автокредит Lada Granta', sub: 'Совкомбанк (28-го числа)', sum: '14 720,79 ₽', color: 'var(--text)' },
+      { title: '3. Обязательный быт', sub: 'Коммуналка 15к + обеды 12,1к + зал 6к + проезд 3к', sum: '36 070,00 ₽', color: 'var(--hint)' },
+      { title: '4. Себе на жизнь (лимит)', sub: 'Продукты домой, быт, питомцы', sum: '18 000,00 ₽', color: 'var(--green)' }
+    ];
+
+    if (ccPay > 0) {
+      rows.push({ title: '5. 🔥 КРЕДИТКА Т-БАНК (55%)', sub: 'Мин. платёж 31 600 ₽ + досрочно сверху', sum: fmt(ccPay), color: 'var(--red)' });
+    }
+    if (loanPay > 0) {
+      rows.push({ title: (ccPay > 0 ? '6. ' : '5. ') + '🔧 РЕМОНТ АВТО (22-го числа)', sub: ccPay > 0 ? 'Только обязательный платёж' : 'Обязательный 13 480 ₽ + досрочно', sum: fmt(loanPay), color: 'var(--orange)' });
+    }
+    if (jimnyPay > 0) {
+      rows.push({ title: '5. 🚗 В КОПИЛКУ НА JIMNY', sub: 'На накопительный счёт', sum: fmt(jimnyPay), color: 'var(--green)' });
+    }
+
+    let html = '';
+    rows.forEach(function(r) {
+      html += '<div class="pay-row">' +
+        '<div><div class="pay-title">' + r.title + '</div><div class="pay-sub">' + r.sub + '</div></div>' +
+        '<div class="pay-sum" style="color:' + r.color + '">' + r.sum + '</div>' +
+        '</div>';
+    });
+
+    document.getElementById('monthly-plan-list').innerHTML = html;
+    document.getElementById('plan-advice').innerHTML = advice;
   }
 
   function render() {
+    renderMonthlyInstructions();
+
     const left = Math.max(0, state.limitMax - state.limitSpent);
     const now = new Date();
     const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
     const daysLeft = Math.max(1, daysInMonth - now.getDate() + 1);
 
-    document.getElementById('limit-left').innerText = fmt(left);
-    document.getElementById('limit-spent').innerText = fmt(state.limitSpent);
-    document.getElementById('daily-limit').innerText = Math.floor(left / daysLeft) + ' ₽/день';
+    document.getElementById('limit-left').textContent = fmt(left);
+    document.getElementById('limit-spent').textContent = fmt(state.limitSpent);
+    document.getElementById('daily-limit').textContent = Math.floor(left / daysLeft) + ' ₽/день';
 
     const limPct = Math.min(100, Math.max(0, (left / state.limitMax) * 100));
     const limBar = document.getElementById('limit-bar');
     limBar.style.width = limPct + '%';
     limBar.style.background = limPct < 20 ? 'var(--red)' : (limPct < 50 ? 'var(--orange)' : 'var(--green)');
 
-    document.getElementById('cc-debt').innerText = fmt(state.ccDebt);
-    document.getElementById('cc-interest').innerText = '~' + fmt(Math.round(state.ccDebt * 0.55 / 12));
+    document.getElementById('cc-debt').textContent = fmt(state.ccDebt);
+    document.getElementById('cc-interest').textContent = '~' + fmt(Math.round(state.ccDebt * 0.55 / 12)) + '/мес';
     const ccPct = Math.min(100, Math.max(0, ((state.ccInit - state.ccDebt) / state.ccInit) * 100));
     document.getElementById('cc-bar').style.width = ccPct + '%';
 
-    document.getElementById('loan-debt').innerText = fmt(state.loanDebt);
+    document.getElementById('loan-debt').textContent = fmt(state.loanDebt);
     const loanPct = Math.min(100, Math.max(0, ((state.loanInit - state.loanDebt) / state.loanInit) * 100));
     document.getElementById('loan-bar').style.width = loanPct + '%';
 
-    document.getElementById('jimny-saved').innerText = fmt(state.jimnySaved);
+    document.getElementById('jimny-saved').textContent = fmt(state.jimnySaved);
     const jPct = Math.min(100, Math.max(0, (state.jimnySaved / state.jimnyTarget) * 100));
     document.getElementById('jimny-bar').style.width = jPct + '%';
 
     const list = document.getElementById('hist-list');
-    if (!state.history || state.history.length === 0) {
-      list.innerHTML = '<div class="label">Пока нет записей</div>';
+    if (!state.history.length) {
+      list.innerHTML = '<div class="label" style="padding:10px 0;">Пока нет записей</div>';
     } else {
       let html = '';
-      for (let i = state.history.length - 1; i >= 0; i--) {
-        const item = state.history[i];
+      state.history.slice().reverse().forEach(function(item) {
         const isExp = item.type === 'exp';
         html += '<div class="hist-item">' +
           '<div><b>' + item.title + '</b><br><span class="label">' + item.date + '</span></div>' +
           '<div style="font-weight:700; color:' + (isExp ? 'var(--red)' : 'var(--green)') + '">' +
           (isExp ? '-' : '+') + fmt(item.amount) +
           '</div></div>';
-      }
+      });
       list.innerHTML = html;
     }
   }
@@ -349,44 +398,48 @@
     document.querySelectorAll('.tab').forEach(function(t) {
       t.classList.toggle('active', t.getAttribute('data-tab') === name);
     });
-    document.querySelectorAll('.tab-content').forEach(function(c) {
-      c.style.display = (c.id === 'tab-' + name) ? 'block' : 'none';
-    });
+    document.getElementById('tab-dash').style.display = name === 'dash' ? 'block' : 'none';
+    document.getElementById('tab-add').style.display = name === 'add' ? 'block' : 'none';
+    document.getElementById('tab-hist').style.display = name === 'hist' ? 'block' : 'none';
+    document.getElementById('tab-backup').style.display = name === 'backup' ? 'block' : 'none';
+    if (name === 'backup') {
+      document.getElementById('backup-box').value = JSON.stringify(state);
+    }
   }
 
-  // Навигация по вкладкам
-  document.querySelectorAll('.tab').forEach(function(tabEl) {
-    tabEl.addEventListener('click', function() {
+  document.querySelectorAll('.tab').forEach(function(tab) {
+    tab.addEventListener('click', function() {
       switchTab(this.getAttribute('data-tab'));
     });
   });
 
-  // Добавление расхода
-  document.getElementById('btn-add-exp').addEventListener('click', function() {
-    const val = parseAmount(document.getElementById('exp-amount').value);
+  document.getElementById('mode-regular').addEventListener('click', function() {
+    state.bonusMode = false;
+    saveState();
+  });
+
+  document.getElementById('mode-bonus').addEventListener('click', function() {
+    state.bonusMode = true;
+    saveState();
+  });
+
+  document.getElementById('btn-save-exp').addEventListener('click', function() {
+    const val = parseFloat(document.getElementById('exp-amount').value);
     const note = document.getElementById('exp-note').value.trim() || 'Расход из лимита';
-    if (isNaN(val) || val <= 0) {
-      showToast('Введите корректную сумму расхода');
-      return;
-    }
+    if (!val || val <= 0) { showToast('Введи сумму траты'); return; }
     state.limitSpent += val;
     state.history.push({ type: 'exp', title: note, amount: val, date: new Date().toLocaleDateString('ru-RU') });
     document.getElementById('exp-amount').value = '';
     document.getElementById('exp-note').value = '';
     if (tg && tg.HapticFeedback) { try { tg.HapticFeedback.notificationOccurred('success'); } catch (e) {} }
-    saveState();
+    saveState('Трата записана');
     switchTab('dash');
-    showToast('Списано: ' + fmt(val));
   });
 
-  // Внесение платежа
-  document.getElementById('btn-add-pay').addEventListener('click', function() {
+  document.getElementById('btn-save-pay').addEventListener('click', function() {
     const target = document.getElementById('pay-target').value;
-    const val = parseAmount(document.getElementById('pay-amount').value);
-    if (isNaN(val) || val <= 0) {
-      showToast('Введите сумму погашения');
-      return;
-    }
+    const val = parseFloat(document.getElementById('pay-amount').value);
+    if (!val || val <= 0) { showToast('Введи сумму'); return; }
     let title = '';
     if (target === 'cc') {
       state.ccDebt = Math.max(0, state.ccDebt - val);
@@ -401,129 +454,73 @@
     state.history.push({ type: 'pay', target: target, title: title, amount: val, date: new Date().toLocaleDateString('ru-RU') });
     document.getElementById('pay-amount').value = '';
     if (tg && tg.HapticFeedback) { try { tg.HapticFeedback.notificationOccurred('success'); } catch (e) {} }
-    saveState();
+    saveState('Прогресс обновлён!');
     switchTab('dash');
-    showToast('Зафиксировано: ' + fmt(val));
   });
 
-  // Отмена последней записи
-  document.getElementById('btn-undo-last').addEventListener('click', function() {
-    if (!state.history || state.history.length === 0) {
-      showToast('История пуста');
-      return;
-    }
+  document.getElementById('btn-undo').addEventListener('click', function() {
+    if (!state.history.length) { showToast('История пуста'); return; }
     const last = state.history.pop();
     if (last.type === 'exp') {
       state.limitSpent = Math.max(0, state.limitSpent - last.amount);
-    } else if (last.target === 'cc' || (last.title && last.title.indexOf('кредитки') !== -1)) {
+    } else if (last.target === 'cc') {
       state.ccDebt += last.amount;
-    } else if (last.target === 'loan' || (last.title && last.title.indexOf('ремонта') !== -1)) {
+    } else if (last.target === 'loan') {
       state.loanDebt += last.amount;
-    } else {
+    } else if (last.target === 'jimny') {
       state.jimnySaved = Math.max(0, state.jimnySaved - last.amount);
     }
-    saveState();
-    showToast('Последняя запись отменена');
+    saveState('Последняя запись отменена');
   });
 
-  // Сброс месяца
-  document.getElementById('btn-ask-month-reset').addEventListener('click', function() {
-    document.getElementById('confirm-month-box').style.display = 'block';
+  document.getElementById('btn-ask-month').addEventListener('click', function() {
+    document.getElementById('confirm-month').style.display = 'block';
   });
-  document.getElementById('btn-cancel-month-reset').addEventListener('click', function() {
-    document.getElementById('confirm-month-box').style.display = 'none';
+  document.getElementById('btn-no-month').addEventListener('click', function() {
+    document.getElementById('confirm-month').style.display = 'none';
   });
-  document.getElementById('btn-do-month-reset').addEventListener('click', function() {
+  document.getElementById('btn-yes-month').addEventListener('click', function() {
     state.limitSpent = 0;
-    document.getElementById('confirm-month-box').style.display = 'none';
-    saveState();
-    showToast('Лимит месяца обновлён: 18 000 ₽');
+    document.getElementById('confirm-month').style.display = 'none';
+    saveState('Лимит 18 000 ₽ обновлён');
   });
 
-  // Полный сброс
-  document.getElementById('btn-ask-full-reset').addEventListener('click', function() {
-    document.getElementById('confirm-full-box').style.display = 'block';
+  document.getElementById('btn-ask-reset').addEventListener('click', function() {
+    document.getElementById('confirm-reset').style.display = 'block';
   });
-  document.getElementById('btn-cancel-full-reset').addEventListener('click', function() {
-    document.getElementById('confirm-full-box').style.display = 'none';
+  document.getElementById('btn-no-reset').addEventListener('click', function() {
+    document.getElementById('confirm-reset').style.display = 'none';
   });
-  document.getElementById('btn-do-full-reset').addEventListener('click', function() {
+  document.getElementById('btn-yes-reset').addEventListener('click', function() {
     state = JSON.parse(JSON.stringify(INIT_STATE));
-    document.getElementById('confirm-full-box').style.display = 'none';
-    saveState();
-    switchTab('dash');
-    showToast('Все данные сброшены к начальным');
+    document.getElementById('confirm-reset').style.display = 'none';
+    saveState('Все данные сброшены');
   });
 
-  // Архивация: копирование JSON
-  document.getElementById('btn-copy-backup').addEventListener('click', function() {
+  document.getElementById('btn-export-json').addEventListener('click', function() {
     const box = document.getElementById('backup-box');
     box.value = JSON.stringify(state);
     box.select();
-    box.setSelectionRange(0, 99999);
-    
-    function fallbackCopy() {
-      try {
-        document.execCommand('copy');
-        showToast('Код архива скопирован');
-      } catch (e) {
-        showToast('Не удалось скопировать. Выделите текст вручную.');
-      }
-    }
-
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(box.value).then(function() {
-        showToast('Код архива скопирован! Вставьте в Избранное');
-      }).catch(fallbackCopy);
-    } else {
-      fallbackCopy();
+    try {
+      navigator.clipboard.writeText(box.value);
+      showToast('Код скопирован! Сохрани в Избранном');
+    } catch (e) {
+      document.execCommand('copy');
+      showToast('Код выделен и скопирован');
     }
   });
 
-  // Архивация: восстановление из JSON
-  document.getElementById('btn-restore-backup').addEventListener('click', function() {
-    const raw = document.getElementById('backup-box').value.trim();
-    if (!raw) {
-      showToast('Вставьте код резервной копии в поле выше');
-      return;
-    }
+  document.getElementById('btn-import-json').addEventListener('click', function() {
     try {
-      const parsed = JSON.parse(raw);
-      if (typeof parsed.ccDebt !== 'number' || typeof parsed.limitMax !== 'number') {
-        throw new Error('bad format');
-      }
+      const parsed = JSON.parse(document.getElementById('backup-box').value.trim());
       state = Object.assign({}, INIT_STATE, parsed);
-      saveState();
+      saveState('Данные успешно восстановлены!');
       switchTab('dash');
-      showToast('Данные успешно восстановлены из архива!');
     } catch (e) {
-      showToast('Ошибка: неверный формат кода архива');
+      showToast('Ошибка: неверный формат кода');
     }
   });
 
-  // Экспорт CSV
-  document.getElementById('btn-export-csv').addEventListener('click', function() {
-    let csv = 'Дата;Операция;Тип;Сумма\n';
-    state.history.forEach(function(h) {
-      csv += h.date + ';' + h.title + ';' + (h.type === 'exp' ? 'Расход' : 'Погашение/Взнос') + ';' + String(h.amount).replace('.', ',') + '\n';
-    });
-    try {
-      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'sanation_log.csv';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      showToast('Файл CSV сформирован');
-    } catch (e) {
-      document.getElementById('backup-box').value = csv;
-      showToast('CSV помещён в окно выше — скопируйте его');
-    }
-  });
-
-  // Инициализация
   loadState();
 })();
 </script>
