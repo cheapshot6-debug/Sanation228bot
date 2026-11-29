@@ -17,44 +17,64 @@
       --orange: #ff9f0a;
       --red: #ff453a;
     }
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
-    body { margin: 0; padding: 14px; background: var(--bg); color: var(--text); padding-bottom: 80px; }
-    h2 { font-size: 17px; margin: 0 0 10px; }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; padding: 14px; background: var(--bg); color: var(--text); padding-bottom: 90px; }
+    h2 { font-size: 16px; margin: 0 0 10px; }
     .card { background: var(--sec-bg); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
-    .row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 8px; }
     .label { font-size: 13px; color: var(--hint); }
-    .big-val { font-size: 23px; font-weight: 800; margin: 4px 0; }
+    .big-val { font-size: 22px; font-weight: 800; margin: 4px 0; }
     .bar-bg { width: 100%; height: 10px; background: rgba(128,128,128,0.2); border-radius: 6px; overflow: hidden; margin: 8px 0; }
     .bar-fill { height: 100%; background: var(--green); transition: width 0.3s; }
     button {
       background: var(--btn); color: var(--btn-text); border: none; border-radius: 10px;
       padding: 12px; font-size: 14px; font-weight: 600; cursor: pointer; width: 100%;
+      touch-action: manipulation;
     }
-    button.sec { background: rgba(128,128,128,0.18); color: var(--text); }
-    button.danger { background: rgba(255,69,58,0.18); color: var(--red); }
-    input, select {
+    button:active { opacity: 0.75; }
+    button.sec { background: rgba(128,128,128,0.22); color: var(--text); }
+    button.danger { background: rgba(255,69,58,0.2); color: var(--red); }
+    .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    input, select, textarea {
       width: 100%; padding: 11px; border-radius: 10px; border: 1px solid rgba(128,128,128,0.3);
       background: var(--bg); color: var(--text); font-size: 15px; margin-bottom: 10px;
     }
-    .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
-    .tab { flex: 1; padding: 9px; text-align: center; border-radius: 10px; background: var(--sec-bg); font-size: 13px; font-weight: 600; cursor: pointer; }
+    .tabs { display: flex; gap: 6px; margin-bottom: 14px; }
+    .tab {
+      flex: 1; padding: 10px 6px; text-align: center; border-radius: 10px;
+      background: var(--sec-bg); font-size: 13px; font-weight: 600; cursor: pointer;
+      user-select: none; touch-action: manipulation;
+    }
     .tab.active { background: var(--btn); color: var(--btn-text); }
-    .hist-item { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(128,128,128,0.15); font-size: 13px; }
-    .badge { padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 600; }
+    .hist-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid rgba(128,128,128,0.15); font-size: 13px; }
+    .badge { padding: 3px 7px; border-radius: 6px; font-size: 11px; font-weight: 600; white-space: nowrap; }
     .b-red { background: rgba(255,69,58,0.2); color: var(--red); }
     .b-green { background: rgba(48,209,88,0.2); color: var(--green); }
+    .toast {
+      position: fixed; bottom: 20px; left: 14px; right: 14px;
+      background: #2c2c2e; color: #fff; padding: 12px 16px; border-radius: 12px;
+      font-size: 14px; font-weight: 600; text-align: center; z-index: 9999;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.4); display: none;
+    }
+    .confirm-box {
+      background: rgba(255,69,58,0.12); border: 1px solid rgba(255,69,58,0.4);
+      border-radius: 10px; padding: 10px; margin-top: 8px; display: none;
+    }
   </style>
 </head>
 <body>
 
+  <div id="toast" class="toast"></div>
+
   <div class="tabs">
-    <div class="tab active" id="btn-dash" onclick="switchTab('dash')">Дашборд</div>
-    <div class="tab" id="btn-add" onclick="switchTab('add')">+ Факт</div>
-    <div class="tab" id="btn-hist" onclick="switchTab('hist')">История</div>
+    <div class="tab active" data-tab="dash">Дашборд</div>
+    <div class="tab" data-tab="add">+ Факт</div>
+    <div class="tab" data-tab="hist">История</div>
+    <div class="tab" data-tab="backup">Архив</div>
   </div>
 
   <!-- ВКЛАДКА 1: ДАШБОРД -->
-  <div id="tab-dash">
+  <div id="tab-dash" class="tab-content">
     <div class="card">
       <div class="row">
         <span class="label">Жёсткий лимит (Дом / Еда / Быт)</span>
@@ -63,7 +83,14 @@
       <div class="big-val" id="limit-left">18 000 ₽</div>
       <div class="label">Потрачено: <b id="limit-spent">0 ₽</b> из 18 000 ₽</div>
       <div class="bar-bg"><div class="bar-fill" id="limit-bar" style="width: 100%"></div></div>
-      <button class="sec" style="margin-top:8px; padding:8px; font-size:12px;" onclick="resetMonthLimit()">Сбросить лимит нового месяца</button>
+      <button type="button" class="sec" id="btn-ask-month-reset" style="margin-top:8px; padding:9px; font-size:12px;">Закрыть месяц и обнулить 18 000 ₽</button>
+      <div id="confirm-month-box" class="confirm-box">
+        <div style="font-size:12px; margin-bottom:8px;">Сбросить потраченное до 0 ₽ для нового месяца?</div>
+        <div class="btn-grid">
+          <button type="button" id="btn-do-month-reset" style="padding:8px; font-size:12px;">Да, новый месяц</button>
+          <button type="button" class="sec" id="btn-cancel-month-reset" style="padding:8px; font-size:12px;">Отмена</button>
+        </div>
+      </div>
     </div>
 
     <div class="card">
@@ -98,12 +125,12 @@
   </div>
 
   <!-- ВКЛАДКА 2: ВВОД ФАКТА -->
-  <div id="tab-add" style="display:none;">
+  <div id="tab-add" class="tab-content" style="display:none;">
     <div class="card">
       <h2>Записать расход из лимита 18 000 ₽</h2>
-      <input type="number" id="exp-amount" placeholder="Сумма в рублях (например, 850)" inputmode="decimal" />
+      <input type="text" id="exp-amount" placeholder="Сумма в рублях (например: 850)" inputmode="decimal" />
       <input type="text" id="exp-note" placeholder="Комментарий (Пятёрочка, корм, быт...)" />
-      <button onclick="addExpense()">Списать из лимита</button>
+      <button type="button" id="btn-add-exp">Списать из лимита</button>
     </div>
 
     <div class="card">
@@ -113,28 +140,58 @@
         <option value="loan">Кредит на ремонт (28,08%) — тело долга</option>
         <option value="jimny">Пополнить копилку на Suzuki Jimny</option>
       </select>
-      <input type="number" id="pay-amount" placeholder="Сумма погашения тела долга (₽)" inputmode="decimal" />
-      <button onclick="addPayment()">Зафиксировать прогресс</button>
+      <input type="text" id="pay-amount" placeholder="Сумма погашения тела долга (₽)" inputmode="decimal" />
+      <button type="button" id="btn-add-pay">Зафиксировать прогресс</button>
     </div>
   </div>
 
   <!-- ВКЛАДКА 3: ИСТОРИЯ -->
-  <div id="tab-hist" style="display:none;">
+  <div id="tab-hist" class="tab-content" style="display:none;">
     <div class="card">
       <div class="row">
         <h2>Журнал операций</h2>
-        <button class="sec" style="width:auto; padding:6px 10px; font-size:12px;" onclick="exportCSV()">Скачать CSV</button>
+        <button type="button" class="sec" id="btn-undo-last" style="width:auto; padding:6px 10px; font-size:12px;">Отменить последнюю</button>
       </div>
       <div id="hist-list"></div>
-      <button class="danger" style="margin-top:16px;" onclick="fullReset()">Сбросить все данные к исходным</button>
+    </div>
+  </div>
+
+  <!-- ВКЛАДКА 4: АРХИВАЦИЯ И РЕЗЕРВ -->
+  <div id="tab-backup" class="tab-content" style="display:none;">
+    <div class="card">
+      <h2>1. Код резервной копии (JSON)</h2>
+      <div class="label" style="margin-bottom:8px;">Нажмите «Скопировать архив» и отправьте код себе в «Избранное» в Telegram. Так вы никогда не потеряете данные.</div>
+      <textarea id="backup-box" rows="5" placeholder="Здесь появится код резервной копии..."></textarea>
+      <div class="btn-grid">
+        <button type="button" id="btn-copy-backup">Скопировать архив</button>
+        <button type="button" class="sec" id="btn-restore-backup">Восстановить из кода</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>2. Выгрузка отчёта для Excel</h2>
+      <div class="label" style="margin-bottom:8px;">Формирует таблицу операций с разделителем «;» для открытия в Excel.</div>
+      <button type="button" class="sec" id="btn-export-csv">Скачать / скопировать CSV</button>
+    </div>
+
+    <div class="card">
+      <h2>3. Полный сброс</h2>
+      <button type="button" class="danger" id="btn-ask-full-reset">Сбросить все цифры к началу плана</button>
+      <div id="confirm-full-box" class="confirm-box">
+        <div style="font-size:12px; margin-bottom:8px;">Точно обнулить историю и вернуть стартовые долги (448 406 ₽ и 257 318 ₽)?</div>
+        <div class="btn-grid">
+          <button type="button" class="danger" id="btn-do-full-reset" style="padding:8px; font-size:12px;">Да, сбросить всё</button>
+          <button type="button" class="sec" id="btn-cancel-full-reset" style="padding:8px; font-size:12px;">Отмена</button>
+        </div>
+      </div>
     </div>
   </div>
 
 <script>
-  const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+(function() {
+  const tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
   if (tg) {
-    tg.ready();
-    tg.expand();
+    try { tg.ready(); tg.expand(); } catch (e) {}
   }
 
   const INIT_STATE = {
@@ -151,37 +208,61 @@
 
   let state = JSON.parse(JSON.stringify(INIT_STATE));
 
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.innerText = msg;
+    t.style.display = 'block';
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(function() { t.style.display = 'none'; }, 2600);
+  }
+
+  function parseAmount(raw) {
+    if (!raw) return NaN;
+    const cleaned = String(raw).replace(/\s+/g, '').replace(',', '.');
+    return parseFloat(cleaned);
+  }
+
   function fmt(num) {
     return Number(num).toLocaleString('ru-RU', { minimumFractionDigits: 0, maximumFractionDigits: 2 }) + ' ₽';
   }
 
   function saveState() {
     const raw = JSON.stringify(state);
-    try { localStorage.setItem('sanation_v1', raw); } catch (e) {}
+    try { localStorage.setItem('sanation_v2', raw); } catch (e) {}
     if (tg && tg.CloudStorage) {
-      try { tg.CloudStorage.setItem('sanation_v1', raw, function() {}); } catch (e) {}
+      try { tg.CloudStorage.setItem('sanation_v2', raw, function() {}); } catch (e) {}
     }
+    updateBackupBox();
     render();
   }
 
   function loadState() {
+    const loc = localStorage.getItem('sanation_v2') || localStorage.getItem('sanation_v1');
+    if (loc) {
+      try { state = Object.assign({}, INIT_STATE, JSON.parse(loc)); } catch (e) {}
+    }
+    updateBackupBox();
+    render();
+
     if (tg && tg.CloudStorage) {
       try {
-        tg.CloudStorage.getItem('sanation_v1', function(err, val) {
+        tg.CloudStorage.getItem('sanation_v2', function(err, val) {
           if (!err && val) {
-            state = Object.assign({}, INIT_STATE, JSON.parse(val));
-          } else {
-            const loc = localStorage.getItem('sanation_v1');
-            if (loc) state = Object.assign({}, INIT_STATE, JSON.parse(loc));
+            try {
+              state = Object.assign({}, INIT_STATE, JSON.parse(val));
+              localStorage.setItem('sanation_v2', val);
+              updateBackupBox();
+              render();
+            } catch (e) {}
           }
-          render();
         });
-        return;
       } catch (e) {}
     }
-    const loc = localStorage.getItem('sanation_v1');
-    if (loc) state = Object.assign({}, INIT_STATE, JSON.parse(loc));
-    render();
+  }
+
+  function updateBackupBox() {
+    const box = document.getElementById('backup-box');
+    if (box) box.value = JSON.stringify(state);
   }
 
   function render() {
@@ -213,33 +294,65 @@
     document.getElementById('jimny-bar').style.width = jPct + '%';
 
     const list = document.getElementById('hist-list');
-    list.innerHTML = state.history.length ? '' : '<div class="label">Пока нет записей</div>';
-    state.history.slice().reverse().forEach(function(item) {
-      list.innerHTML += '<div class="hist-item">' +
-        '<div><b>' + item.title + '</b><br><span class="label">' + item.date + '</span></div>' +
-        '<div style="font-weight:700; color:' + (item.type === 'exp' ? 'var(--red)' : 'var(--green)') + '">' +
-        (item.type === 'exp' ? '-' : '+') + fmt(item.amount) +
-        '</div></div>';
+    if (!state.history || state.history.length === 0) {
+      list.innerHTML = '<div class="label">Пока нет записей</div>';
+    } else {
+      let html = '';
+      for (let i = state.history.length - 1; i >= 0; i--) {
+        const item = state.history[i];
+        const isExp = item.type === 'exp';
+        html += '<div class="hist-item">' +
+          '<div><b>' + item.title + '</b><br><span class="label">' + item.date + '</span></div>' +
+          '<div style="font-weight:700; color:' + (isExp ? 'var(--red)' : 'var(--green)') + '">' +
+          (isExp ? '-' : '+') + fmt(item.amount) +
+          '</div></div>';
+      }
+      list.innerHTML = html;
+    }
+  }
+
+  function switchTab(name) {
+    document.querySelectorAll('.tab').forEach(function(t) {
+      t.classList.toggle('active', t.getAttribute('data-tab') === name);
+    });
+    document.querySelectorAll('.tab-content').forEach(function(c) {
+      c.style.display = (c.id === 'tab-' + name) ? 'block' : 'none';
     });
   }
 
-  function addExpense() {
-    const val = parseFloat(document.getElementById('exp-amount').value);
+  // Навигация по вкладкам
+  document.querySelectorAll('.tab').forEach(function(tabEl) {
+    tabEl.addEventListener('click', function() {
+      switchTab(this.getAttribute('data-tab'));
+    });
+  });
+
+  // Добавление расхода
+  document.getElementById('btn-add-exp').addEventListener('click', function() {
+    const val = parseAmount(document.getElementById('exp-amount').value);
     const note = document.getElementById('exp-note').value.trim() || 'Расход из лимита';
-    if (!val || val <= 0) return;
+    if (isNaN(val) || val <= 0) {
+      showToast('Введите корректную сумму расхода');
+      return;
+    }
     state.limitSpent += val;
     state.history.push({ type: 'exp', title: note, amount: val, date: new Date().toLocaleDateString('ru-RU') });
     document.getElementById('exp-amount').value = '';
     document.getElementById('exp-note').value = '';
-    if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+    if (tg && tg.HapticFeedback) { try { tg.HapticFeedback.notificationOccurred('success'); } catch (e) {} }
     saveState();
     switchTab('dash');
-  }
+    showToast('Списано: ' + fmt(val));
+  });
 
-  function addPayment() {
+  // Внесение платежа
+  document.getElementById('btn-add-pay').addEventListener('click', function() {
     const target = document.getElementById('pay-target').value;
-    const val = parseFloat(document.getElementById('pay-amount').value);
-    if (!val || val <= 0) return;
+    const val = parseAmount(document.getElementById('pay-amount').value);
+    if (isNaN(val) || val <= 0) {
+      showToast('Введите сумму погашения');
+      return;
+    }
     let title = '';
     if (target === 'cc') {
       state.ccDebt = Math.max(0, state.ccDebt - val);
@@ -251,50 +364,127 @@
       state.jimnySaved += val;
       title = 'В копилку на Suzuki Jimny';
     }
-    state.history.push({ type: 'pay', title: title, amount: val, date: new Date().toLocaleDateString('ru-RU') });
+    state.history.push({ type: 'pay', target: target, title: title, amount: val, date: new Date().toLocaleDateString('ru-RU') });
     document.getElementById('pay-amount').value = '';
-    if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+    if (tg && tg.HapticFeedback) { try { tg.HapticFeedback.notificationOccurred('success'); } catch (e) {} }
     saveState();
     switchTab('dash');
-  }
+    showToast('Зафиксировано: ' + fmt(val));
+  });
 
-  function resetMonthLimit() {
-    if (confirm('Обнулить счётчик трат на новый месяц (18 000 ₽)?')) {
-      state.limitSpent = 0;
-      saveState();
+  // Отмена последней записи
+  document.getElementById('btn-undo-last').addEventListener('click', function() {
+    if (!state.history || state.history.length === 0) {
+      showToast('История пуста');
+      return;
     }
-  }
-
-  function fullReset() {
-    if (confirm('Вернуть все долги и лимиты к стартовым значениям?')) {
-      state = JSON.parse(JSON.stringify(INIT_STATE));
-      saveState();
+    const last = state.history.pop();
+    if (last.type === 'exp') {
+      state.limitSpent = Math.max(0, state.limitSpent - last.amount);
+    } else if (last.target === 'cc' || (last.title && last.title.indexOf('кредитки') !== -1)) {
+      state.ccDebt += last.amount;
+    } else if (last.target === 'loan' || (last.title && last.title.indexOf('ремонта') !== -1)) {
+      state.loanDebt += last.amount;
+    } else {
+      state.jimnySaved = Math.max(0, state.jimnySaved - last.amount);
     }
-  }
+    saveState();
+    showToast('Последняя запись отменена');
+  });
 
-  function exportCSV() {
-    let csv = 'Дата;Операция;Тип;Сумма
-';
+  // Сброс месяца (без window.confirm, который блокируется в Telegram)
+  document.getElementById('btn-ask-month-reset').addEventListener('click', function() {
+    document.getElementById('confirm-month-box').style.display = 'block';
+  });
+  document.getElementById('btn-cancel-month-reset').addEventListener('click', function() {
+    document.getElementById('confirm-month-box').style.display = 'none';
+  });
+  document.getElementById('btn-do-month-reset').addEventListener('click', function() {
+    state.limitSpent = 0;
+    document.getElementById('confirm-month-box').style.display = 'none';
+    saveState();
+    showToast('Лимит месяца обновлён: 18 000 ₽');
+  });
+
+  // Полный сброс
+  document.getElementById('btn-ask-full-reset').addEventListener('click', function() {
+    document.getElementById('confirm-full-box').style.display = 'block';
+  });
+  document.getElementById('btn-cancel-full-reset').addEventListener('click', function() {
+    document.getElementById('confirm-full-box').style.display = 'none';
+  });
+  document.getElementById('btn-do-full-reset').addEventListener('click', function() {
+    state = JSON.parse(JSON.stringify(INIT_STATE));
+    document.getElementById('confirm-full-box').style.display = 'none';
+    saveState();
+    switchTab('dash');
+    showToast('Все данные сброшены к начальным');
+  });
+
+  // Архивация: копирование JSON
+  document.getElementById('btn-copy-backup').addEventListener('click', function() {
+    const box = document.getElementById('backup-box');
+    box.value = JSON.stringify(state);
+    box.select();
+    box.setSelectionRange(0, 99999);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(box.value).then(function() {
+        showToast('Код архива скопирован! Вставьте в Избранное');
+      }).catch(function() {
+        document.execCommand('copy');
+        showToast('Код архива скопирован');
+      });
+    } else {
+      document.execCommand('copy');
+      showToast('Код архива скопирован');
+    }
+  });
+
+  // Архивация: восстановление из JSON
+  document.getElementById('btn-restore-backup').addEventListener('click', function() {
+    const raw = document.getElementById('backup-box').value.trim();
+    if (!raw) {
+      showToast('Вставьте код резервной копии в поле выше');
+      return;
+    }
+    try {
+      const parsed = JSON.parse(raw);
+      if (typeof parsed.ccDebt !== 'number' || typeof parsed.limitMax !== 'number') {
+        throw new Error('bad format');
+      }
+      state = Object.assign({}, INIT_STATE, parsed);
+      saveState();
+      switchTab('dash');
+      showToast('Данные успешно восстановлены из архива!');
+    } catch (e) {
+      showToast('Ошибка: неверный формат кода архива');
+    }
+  });
+
+  // Экспорт CSV (с запасным копированием в буфер, если WebView блокирует загрузку файлов)
+  document.getElementById('btn-export-csv').addEventListener('click', function() {
+    let csv = 'Дата;Операция;Тип;Сумма\n';
     state.history.forEach(function(h) {
-      csv += h.date + ';' + h.title + ';' + (h.type === 'exp' ? 'Расход' : 'Погашение/Взнос') + ';' + h.amount + '
-';
+      csv += h.date + ';' + h.title + ';' + (h.type === 'exp' ? 'Расход' : 'Погашение/Взнос') + ';' + String(h.amount).replace('.', ',') + '\n';
     });
-    const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8;' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'sanation_log.csv';
-    a.click();
-  }
-
-  function switchTab(name) {
-    document.querySelectorAll('.tab').forEach(function(t) { t.classList.remove('active'); });
-    document.getElementById('btn-' + name).classList.add('active');
-    document.getElementById('tab-dash').style.display = name === 'dash' ? 'block' : 'none';
-    document.getElementById('tab-add').style.display = name === 'add' ? 'block' : 'none';
-    document.getElementById('tab-hist').style.display = name === 'hist' ? 'block' : 'none';
-  }
+    try {
+      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'sanation_log.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      showToast('Файл CSV сформирован');
+    } catch (e) {
+      document.getElementById('backup-box').value = csv;
+      showToast('CSV помещён в окно выше — скопируйте его');
+    }
+  });
 
   loadState();
+})();
 </script>
 </body>
 </html>
