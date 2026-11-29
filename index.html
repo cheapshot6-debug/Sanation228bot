@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Санация бюджета 2026–2027</title>
+  <title>Санация бюджета 2026–2030</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
@@ -17,23 +17,15 @@
       --orange: #ff9f0a;
       --red: #ff453a;
     }
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
     html, body {
-      margin: 0;
-      padding: 0;
-      background: var(--bg);
-      color: var(--text);
-      height: auto;
-      min-height: 100vh;
-      overflow-y: auto !important;
-      -webkit-overflow-scrolling: touch;
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      overflow-y: auto; -webkit-overflow-scrolling: touch;
+      background: var(--bg); color: var(--text);
     }
-    body {
-      padding: 14px;
-      padding-bottom: 120px;
-    }
+    body { padding: 14px; padding-bottom: 120px; }
     h2 { font-size: 16px; margin: 0 0 10px; }
-    h3 { font-size: 14px; margin: 12px 0 6px; color: var(--text); }
+    h3 { font-size: 14px; margin: 12px 0 6px; color: var(--btn); }
     .card { background: var(--sec-bg); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
     .row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
     .label { font-size: 13px; color: var(--hint); }
@@ -47,67 +39,64 @@
     }
     button.sec { background: rgba(128,128,128,0.18); color: var(--text); }
     button.danger { background: rgba(255,69,58,0.18); color: var(--red); }
+    button.small { padding: 8px 10px; font-size: 12px; }
     input, select, textarea {
       width: 100%; padding: 11px; border-radius: 10px; border: 1px solid rgba(128,128,128,0.3);
       background: var(--bg); color: var(--text); font-size: 15px; margin-bottom: 10px;
     }
-    .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 14px; }
-    .tab { padding: 9px 4px; text-align: center; border-radius: 10px; background: var(--sec-bg); font-size: 12px; font-weight: 600; cursor: pointer; touch-action: manipulation; }
+    .tabs { display: flex; gap: 6px; margin-bottom: 14px; }
+    .tab {
+      flex: 1; padding: 9px 4px; text-align: center; border-radius: 10px;
+      background: var(--sec-bg); font-size: 12px; font-weight: 600; cursor: pointer;
+      touch-action: manipulation;
+    }
     .tab.active { background: var(--btn); color: var(--btn-text); }
     .hist-item { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid rgba(128,128,128,0.15); font-size: 13px; }
-    .badge { padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 600; }
+    .plan-item { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid rgba(128,128,128,0.12); font-size: 13px; }
+    .plan-item:last-child { border-bottom: none; }
+    .badge { padding: 2px 7px; border-radius: 6px; font-size: 11px; font-weight: 600; }
     .b-red { background: rgba(255,69,58,0.2); color: var(--red); }
     .b-green { background: rgba(48,209,88,0.2); color: var(--green); }
     .b-orange { background: rgba(255,159,10,0.2); color: var(--orange); }
-    .plan-row { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid rgba(128,128,128,0.12); font-size: 13px; }
-    .plan-row:last-child { border-bottom: none; }
-    .manifest-box { border: 1px solid rgba(46, 166, 255, 0.35); }
-    .manifest-p { font-size: 13px; line-height: 1.45; color: var(--text); margin: 0 0 8px; }
-    .manifest-list { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.45; color: var(--text); }
-    .manifest-list li { margin-bottom: 6px; }
-    .confirm-box { background: rgba(255,69,58,0.12); border: 1px solid rgba(255,69,58,0.3); border-radius: 10px; padding: 10px; margin-top: 8px; display: none; }
+    .confirm-box { background: rgba(255,69,58,0.12); border: 1px solid var(--red); border-radius: 10px; padding: 10px; margin-top: 8px; display: none; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
-    #toast {
+    .toast {
       position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
-      background: #2c2c2e; color: #fff; padding: 10px 18px; border-radius: 20px;
-      font-size: 13px; font-weight: 600; z-index: 9999; display: none; box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+      background: #30d158; color: #000; padding: 10px 18px; border-radius: 20px;
+      font-size: 13px; font-weight: 700; z-index: 999; display: none;
     }
+    .manifest p, .manifest li { font-size: 13px; line-height: 1.45; color: var(--text); margin: 0 0 8px; }
+    .manifest ul { padding-left: 18px; margin: 0 0 10px; }
   </style>
 </head>
 <body>
 
+  <div id="toast" class="toast">Сохранено!</div>
+
   <div class="tabs">
-    <div class="tab active" id="btn-dash">Дашборд</div>
-    <div class="tab" id="btn-add">+ Факт</div>
-    <div class="tab" id="btn-hist">История</div>
-    <div class="tab" id="btn-arch">Архив</div>
+    <div class="tab active" data-tab="dash">Дашборд</div>
+    <div class="tab" data-tab="add">+ Факт</div>
+    <div class="tab" data-tab="hist">История</div>
+    <div class="tab" data-tab="arch">Архив</div>
   </div>
 
   <!-- ВКЛАДКА 1: ДАШБОРД -->
   <div id="tab-dash">
-    <!-- Чек-лист платежей месяца -->
+
+    <!-- ЧЕК-ЛИСТ ПЛАТЕЖЕЙ НА МЕСЯЦ -->
     <div class="card">
       <div class="row">
-        <span style="font-weight:700; font-size:15px;">Что платить в этом месяце</span>
-        <button type="button" class="sec" id="btn-toggle-bonus" style="width:auto; padding:5px 9px; font-size:11px;">Обычный (155к)</button>
+        <h2 style="margin:0;">Что платить в этом месяце</h2>
+        <span class="badge b-orange" id="stage-badge">Этап 1</span>
       </div>
-      <div class="label" id="stage-label" style="margin-bottom:8px;">Этап 1: Атака кредитки Т-Банк (55%)</div>
-
-      <div class="plan-row"><span>1. Ипотека</span><b>30 265,98 ₽</b></div>
-      <div class="plan-row"><span>2. Автокредит Lada Granta</span><b>14 720,79 ₽</b></div>
-      <div class="plan-row"><span>3. Обязательный быт (ЖКХ, обеды, зал, проезд)</span><b>36 070,00 ₽</b></div>
-      <div class="plan-row"><span>4. Себе на жизнь (жёсткий лимит)</span><b>18 000,00 ₽</b></div>
-      <div class="plan-row" style="color:var(--orange);">
-        <span id="pay-cc-label">5. Кредитка Т-Банк (55%)</span>
-        <b id="pay-cc-val">42 463,23 ₽</b>
+      <div class="grid-2" style="margin-bottom:10px;">
+        <button type="button" class="small" id="btn-mode-norm">Обычный (155к)</button>
+        <button type="button" class="small sec" id="btn-mode-prem">С премией (+75к)</button>
       </div>
-      <div class="plan-row" style="color:var(--green);">
-        <span id="pay-loan-label">6. Ремонт авто (22-го числа)</span>
-        <b id="pay-loan-val">13 480,00 ₽</b>
-      </div>
+      <div id="checklist-box"></div>
     </div>
 
-    <!-- Лимит 18к -->
+    <!-- ЛИМИТ МЕСЯЦА 18 000 -->
     <div class="card">
       <div class="row">
         <span class="label">Жёсткий лимит (Дом / Еда / Быт)</span>
@@ -116,42 +105,55 @@
       <div class="big-val" id="limit-left">18 000 ₽</div>
       <div class="label">Потрачено: <b id="limit-spent">0 ₽</b> из 18 000 ₽</div>
       <div class="bar-bg"><div class="bar-fill" id="limit-bar" style="width: 100%"></div></div>
-      <button type="button" class="sec" id="btn-ask-reset-month" style="margin-top:8px; padding:8px; font-size:12px;">Сбросить лимит нового месяца</button>
+      <button type="button" class="sec small" style="margin-top:8px;" id="btn-ask-reset-month">Сбросить лимит нового месяца</button>
       <div class="confirm-box" id="box-reset-month">
         <div style="font-size:12px; margin-bottom:6px;">Обнулить счётчик трат на новый месяц (18 000 ₽)?</div>
         <div class="grid-2">
-          <button type="button" id="btn-confirm-month" style="padding:8px; font-size:12px;">Да, обнулить</button>
-          <button type="button" class="sec" id="btn-cancel-month" style="padding:8px; font-size:12px;">Отмена</button>
+          <button type="button" class="small" id="btn-confirm-reset-month">Да, сбросить</button>
+          <button type="button" class="small sec" id="btn-cancel-reset-month">Отмена</button>
         </div>
       </div>
     </div>
 
-    <!-- Кредитка 55% -->
+    <!-- ПРИОРИТЕТ 1: КРЕДИТКА 55% -->
     <div class="card">
       <div class="row">
         <span class="label">Цель №1: Кредитка Т-Банк (55%)</span>
-        <span class="badge b-red">Закрыть в I кв. 2027</span>
+        <span class="badge b-red">Ударный приоритет</span>
       </div>
       <div class="big-val" id="cc-debt">448 406,44 ₽</div>
       <div class="label">Проценты/мес: <b id="cc-interest">~20 552 ₽</b> · Мин. платёж: 31 600 ₽</div>
       <div class="bar-bg"><div class="bar-fill" id="cc-bar" style="width: 0%"></div></div>
     </div>
 
-    <!-- Ремонт авто 28.08% -->
+    <!-- ПРИОРИТЕТ 2: РЕМОНТ АВТО 28.08% -->
     <div class="card">
       <div class="row">
         <span class="label">Цель №2: Ремонт авто (28,08%)</span>
-        <span class="badge b-orange">Списание 22-го</span>
+        <span class="badge b-red">Списание 22-го</span>
       </div>
       <div class="big-val" id="loan-debt">257 318,91 ₽</div>
-      <div class="label">Обязательный платёж: 13 480 ₽ · Цель: <b>22.06.2027</b></div>
+      <div class="label">Обязательный минимум: 13 480 ₽ · Цель: <b>22.06.2027</b></div>
       <div class="bar-bg"><div class="bar-fill" id="loan-bar" style="width: 0%"></div></div>
     </div>
 
-    <!-- Копилка Jimny -->
+    <!-- БАЗОВЫЙ ГРАФИК: LADA GRANTA (84 ПЛАТЕЖА) -->
     <div class="card">
       <div class="row">
-        <span class="label">Цель №3: Капитал на Suzuki Jimny</span>
+        <span class="label">Автокредит Lada Granta (Совкомбанк)</span>
+        <span class="badge b-orange" id="granta-badge">Осталось 38</span>
+      </div>
+      <div class="big-val" id="granta-count">46 из 84 платежей</div>
+      <div class="label" id="granta-next">Следующий: <b>№47 (28 дек 2026)</b> · 14 720,79 ₽</div>
+      <div class="label" style="margin-top:2px;">Остаток по графику: <b id="granta-rem-sum">559 389,83 ₽</b> (до 28.01.2030)</div>
+      <div class="bar-bg"><div class="bar-fill" id="granta-bar" style="width: 54.76%"></div></div>
+      <button type="button" class="sec small" style="margin-top:8px;" id="btn-granta-pay">Отметить списание 28-го числа (+1 платёж)</button>
+    </div>
+
+    <!-- КОПИЛКА НА JIMNY -->
+    <div class="card">
+      <div class="row">
+        <span class="label">Цель №3: Копилка на Suzuki Jimny</span>
         <span class="badge b-green">После долгов</span>
       </div>
       <div class="big-val" id="jimny-saved">0 ₽</div>
@@ -159,55 +161,45 @@
       <div class="bar-bg"><div class="bar-fill" id="jimny-bar" style="width: 0%"></div></div>
     </div>
 
-    <!-- ПОДВАЛ ДАШБОРДА: МАНИФЕСТ И СТРАТЕГИЯ -->
-    <footer class="card manifest-box" id="dashboard-footer">
-      <div class="row">
-        <span style="font-weight:800; font-size:15px;">📜 Манифест санации и стратегия</span>
-        <span class="badge b-green">2026–2028</span>
-      </div>
-
-      <h3>1. Зачем создан этот инструмент</h3>
-      <p class="manifest-p">
-        Приложение создано для жёсткого контроля личных финансов, выхода из кассового разрыва после поездок и ремонта Ford Focus, а также полного освобождения от дорогих кредитов Т-Банка к <b>июню 2027 года</b>. Конечная цель — к весне 2028 года сформировать чистый семейный капитал для покупки надёжного <b>Suzuki Jimny Sierra</b> без кабальных переплат.
-      </p>
-
-      <h3>2. Четыре жёстких правила режима</h3>
-      <ul class="manifest-list">
-        <li><b>Нулевой расход по кредитке (55%):</b> карта Т-Банка полностью заблокирована для покупок и переводов до обнуления долга.</li>
-        <li><b>Потолок жизни — 18 000 ₽/мес:</b> продукты домой, бытовая химия и расходы на питомцев строго укладываются в этот лимит (~600 ₽/день).</li>
-        <li><b>Оптимизация автопарка:</b> пока брат в армии, Ford Focus продаётся (выручка ~650 000 ₽ остаётся на вкладе родителей как неприкосновенная подушка), а вы ездите на Lada Granta.</li>
-        <li><b>100% премий в атаку долгов:</b> квартальные премии (75 000 ₽) и проектная премия (300 000 ₽ в I кв. 2027) целиком направляются на закрытие долгов.</li>
+    <!-- ПОДВАЛ: МАНИФЕСТ САНАЦИИ -->
+    <div class="card manifest" style="border: 1px solid rgba(46, 166, 255, 0.35);">
+      <h2>Манифест санации и стратегия</h2>
+      <p><b>Зачем создан этот план:</b> выйти из режима дорогих кредитов, закрыть все долги Т-Банка к лету 2027 года и к весне 2028 года накопить чистый капитал для покупки надёжного <b>Suzuki Jimny Sierra</b>.</p>
+      
+      <h3>4 жёстких правила режима</h3>
+      <ul>
+        <li><b>Блокировка кредитки (55%):</b> ни одной новой покупки по карте Т-Банка до полного обнуления долга.</li>
+        <li><b>Потолок жизни — 18 000 ₽/мес:</b> вся еда домой, быт и расходы на питомцев строго внутри этого лимита (~600 ₽/день).</li>
+        <li><b>Авто-оптимизация:</b> пока брат в армии, родители продают Ford Focus (~650 тыс. ₽ на вклад как неприкосновенную подушку), а вы ездите на Lada Granta (по её графику осталось 38 платежей до января 2030 года).</li>
+        <li><b>100% премий в долги:</b> квартальные бонусы (75 000 ₽) и проектная премия (300 000 ₽) полностью уходят на погашение тела долга.</li>
       </ul>
 
-      <h3>3. Приоритеты и стратегия («Метод лавины»)</h3>
-      <ul class="manifest-list">
-        <li><b>Базовый щит (неприкосновенно):</b> ипотека (30 265,98 ₽), автокредит за Granta (14 720,79 ₽) и обязательный быт/спорт/обеды (36 070 ₽) оплачиваются первыми.</li>
-        <li><b>Приоритет №1 — Кредитка Т-Банк (55%):</b> самый дорогой долг. Пока она не закрыта, в ремонтный кредит идёт только обязательный минимум (13 480 ₽), а весь ударный остаток (42 463 ₽/мес) и проектная премия 300 000 ₽ добивают карту.</li>
-        <li><b>Приоритет №2 — Ремонт авто (28,08%):</b> сразу после обнуления кредитки весь ударный поток (55 943 ₽/мес + квартальные премии) переключается на этот кредит 22-го числа каждого месяца.</li>
-        <li><b>Приоритет №3 — Копилка на Suzuki Jimny:</b> с июля 2027 года весь освободившийся поток работает на личный капитал к весне 2028 года.</li>
-      </ul>
-    </footer>
+      <h3>Почему платим именно так («Метод лавины»)</h3>
+      <p><b>1. Сначала кредитка (55%):</b> она сжигает деньги почти вдвое быстрее кредита на ремонт (28,08%). Поэтому в ремонт идёт только обязательный минимум <b>13 480 ₽</b> (22-го числа), а весь свободный поток (~42 463 ₽/мес) и проектная премия 300 000 ₽ бьют в кредитку.</p>
+      <p style="margin-bottom:0;"><b>2. Затем ремонт авто (28,08%):</b> как только кредитка закрыта, весь ударный поток (<b>55 943 ₽/мес</b> + квартальные премии) переключается в кредит на ремонт и закрывает его досрочно к <b>22 июня 2027 года</b>. Автокредит за Granta (14 720,79 ₽) идёт строго по своему графику до 2030 года без досрочного гашения, так как его ставка ниже.</p>
+    </div>
+
   </div>
 
   <!-- ВКЛАДКА 2: ВВОД ФАКТА -->
   <div id="tab-add" style="display:none;">
     <div class="card">
-      <h2>Записать расход из лимита 18 000 ₽</h2>
+      <h2>1. Записать трату из лимита 18 000 ₽</h2>
       <input type="number" id="exp-amount" placeholder="Сумма в рублях (например, 850)" inputmode="decimal" />
       <input type="text" id="exp-note" placeholder="Комментарий (Пятёрочка, корм, быт...)" />
-      <button type="button" id="btn-save-exp">Списать из лимита</button>
+      <button type="button" id="btn-add-exp">Списать из лимита</button>
     </div>
 
     <div class="card">
-      <h2>Внести платёж по телу долга / в копилку</h2>
-      <div class="label" style="margin-bottom:8px;">Указывайте только сумму уменьшения основного долга (без процентов).</div>
+      <h2>2. Внести платёж по долгу или в копилку</h2>
       <select id="pay-target">
         <option value="cc">Кредитка Т-Банк (55%) — уменьшить тело</option>
         <option value="loan">Кредит на ремонт (28,08%) — тело долга</option>
+        <option value="granta">Автокредит Lada Granta — очередной платёж (+1)</option>
         <option value="jimny">Пополнить копилку на Suzuki Jimny</option>
       </select>
-      <input type="number" id="pay-amount" placeholder="Сумма погашения (₽)" inputmode="decimal" />
-      <button type="button" id="btn-save-pay">Зафиксировать прогресс</button>
+      <input type="number" id="pay-amount" placeholder="Сумма в рублях (для Granta можно оставить 14720.79)" inputmode="decimal" />
+      <button type="button" id="btn-add-pay">Зафиксировать прогресс</button>
     </div>
   </div>
 
@@ -216,48 +208,59 @@
     <div class="card">
       <div class="row">
         <h2 style="margin:0;">Журнал операций</h2>
-        <button type="button" class="sec" id="btn-undo" style="width:auto; padding:6px 10px; font-size:12px;">Отменить последнюю</button>
+        <button type="button" class="sec small" style="width:auto;" id="btn-undo">Отменить последнюю</button>
       </div>
       <div id="hist-list" style="margin-top:8px;"></div>
-      <button type="button" class="sec" id="btn-export-csv" style="margin-top:14px;">Скачать таблицу CSV</button>
     </div>
   </div>
 
-  <!-- ВКЛАДКА 4: АРХИВ -->
+  <!-- ВКЛАДКА 4: АРХИВ И БЭКАП -->
   <div id="tab-arch" style="display:none;">
     <div class="card">
-      <h2>Резервная копия данных</h2>
-      <div class="label" style="margin-bottom:10px;">Скопируйте код и отправьте себе в «Избранное» в Telegram, чтобы сохранить прогресс.</div>
-      <textarea id="archive-box" rows="5" placeholder="Здесь появится код резервной копии..."></textarea>
+      <h2>Резервная копия (Архив)</h2>
+      <div class="label" style="margin-bottom:8px;">Скопируйте этот код и сохраните в «Избранное» в Telegram, чтобы никогда не потерять прогресс:</div>
+      <textarea id="backup-code" rows="4" readonly></textarea>
       <div class="grid-2">
-        <button type="button" id="btn-copy-arch">Скопировать архив</button>
-        <button type="button" class="sec" id="btn-restore-arch">Восстановить из кода</button>
+        <button type="button" class="small" id="btn-copy-arch">Скопировать код</button>
+        <button type="button" class="small sec" id="btn-dl-csv">Скачать CSV</button>
       </div>
     </div>
 
     <div class="card">
-      <h2>Полный сброс</h2>
-      <button type="button" class="danger" id="btn-ask-full-reset">Сбросить все данные к исходным</button>
+      <h2>Восстановить из архива</h2>
+      <div class="label" style="margin-bottom:8px;">Вставьте ранее сохранённый JSON-код и нажмите кнопку ниже:</div>
+      <textarea id="restore-code" rows="3" placeholder='{"limitMax":18000,...}'></textarea>
+      <button type="button" class="sec" id="btn-restore">Восстановить данные</button>
+    </div>
+
+    <div class="card">
+      <button type="button" class="danger" id="btn-ask-full-reset">Сбросить всё к стартовым цифрам</button>
       <div class="confirm-box" id="box-full-reset">
-        <div style="font-size:12px; margin-bottom:6px;">Точно удалить всю историю и вернуть долги к стартовым цифрам?</div>
+        <div style="font-size:12px; margin-bottom:6px;">Точно удалить всю историю и вернуть стартовые долги?</div>
         <div class="grid-2">
-          <button type="button" class="danger" id="btn-confirm-full" style="padding:8px; font-size:12px;">Да, сбросить всё</button>
-          <button type="button" class="sec" id="btn-cancel-full" style="padding:8px; font-size:12px;">Отмена</button>
+          <button type="button" class="small danger" id="btn-confirm-full-reset">Да, удалить</button>
+          <button type="button" class="small sec" id="btn-cancel-full-reset">Отмена</button>
         </div>
       </div>
     </div>
   </div>
 
-  <div id="toast">Сохранено</div>
-
 <script>
-  const tg = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
+  const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
   if (tg) {
-    try {
-      tg.ready();
-      tg.expand();
-    } catch (e) {}
+    tg.ready();
+    tg.expand();
   }
+
+  const GRANTA_DATES = [
+    "28 дек 2026", "28 янв 2027", "28 фев 2027", "28 мар 2027", "28 апр 2027", "28 мая 2027",
+    "28 июн 2027", "28 июл 2027", "28 авг 2027", "28 сен 2027", "28 окт 2027", "28 ноя 2027",
+    "28 дек 2027", "28 янв 2028", "28 фев 2028", "28 мар 2028", "28 апр 2028", "28 мая 2028",
+    "28 июн 2028", "28 июл 2028", "28 авг 2028", "28 сен 2028", "28 окт 2028", "28 ноя 2028",
+    "28 дек 2028", "28 янв 2029", "28 фев 2029", "28 мар 2029", "28 апр 2029", "28 мая 2029",
+    "28 июн 2029", "28 июл 2029", "28 авг 2029", "28 сен 2029", "28 окт 2029", "28 ноя 2029",
+    "28 дек 2029", "28 янв 2030"
+  ];
 
   const INIT_STATE = {
     limitMax: 18000,
@@ -266,19 +269,21 @@
     ccDebt: 448406.44,
     loanInit: 257318.91,
     loanDebt: 257318.91,
+    grantaPaid: 46,
+    grantaTotal: 84,
     jimnyTarget: 600000,
     jimnySaved: 0,
-    isBonusMonth: false,
+    isPremMonth: false,
     history: []
   };
 
   let state = JSON.parse(JSON.stringify(INIT_STATE));
 
-  function showToast(msg) {
+  function showToast(text) {
     const t = document.getElementById('toast');
-    t.innerText = msg;
+    t.innerText = text;
     t.style.display = 'block';
-    setTimeout(function() { t.style.display = 'none'; }, 2200);
+    setTimeout(function() { t.style.display = 'none'; }, 2000);
   }
 
   function fmt(num) {
@@ -287,63 +292,76 @@
 
   function saveState() {
     const raw = JSON.stringify(state);
-    try { localStorage.setItem('sanation_v2', raw); } catch (e) {}
+    try { localStorage.setItem('sanation_v3', raw); } catch (e) {}
     if (tg && tg.CloudStorage) {
-      try { tg.CloudStorage.setItem('sanation_v2', raw, function() {}); } catch (e) {}
+      try { tg.CloudStorage.setItem('sanation_v3', raw, function() {}); } catch (e) {}
     }
     render();
   }
 
   function loadState() {
-    const loc = localStorage.getItem('sanation_v2') || localStorage.getItem('sanation_v1');
-    if (loc) {
-      try { state = Object.assign({}, INIT_STATE, JSON.parse(loc)); } catch (e) {}
-    }
-    render();
     if (tg && tg.CloudStorage) {
       try {
-        tg.CloudStorage.getItem('sanation_v2', function(err, val) {
+        tg.CloudStorage.getItem('sanation_v3', function(err, val) {
           if (!err && val) {
             state = Object.assign({}, INIT_STATE, JSON.parse(val));
-            render();
+          } else {
+            const loc = localStorage.getItem('sanation_v3') || localStorage.getItem('sanation_v2') || localStorage.getItem('sanation_v1');
+            if (loc) state = Object.assign({}, INIT_STATE, JSON.parse(loc));
           }
+          render();
         });
+        return;
       } catch (e) {}
     }
+    const loc = localStorage.getItem('sanation_v3') || localStorage.getItem('sanation_v2') || localStorage.getItem('sanation_v1');
+    if (loc) state = Object.assign({}, INIT_STATE, JSON.parse(loc));
+    render();
+  }
+
+  function renderChecklist() {
+    const box = document.getElementById('checklist-box');
+    const badge = document.getElementById('stage-badge');
+    const bonus = state.isPremMonth ? 75000 : 0;
+    const attackFlow = 55943.23 + bonus;
+
+    let items = [
+      { name: "1. Ипотека", val: "30 265,98 ₽" },
+      { name: "2. Автокредит Lada Granta (28-го)", val: "14 720,79 ₽" },
+      { name: "3. Быт, обеды, зал, проезд", val: "36 070,00 ₽" },
+      { name: "4. Себе на жизнь (жёсткий лимит)", val: "18 000,00 ₽" }
+    ];
+
+    if (state.ccDebt > 0) {
+      badge.innerText = "Этап 1: Атака кредитки";
+      badge.className = "badge b-red";
+      const toCC = attackFlow - 13480;
+      items.push({ name: "5. Кредитка Т-Банк (55%) — УДАР", val: fmt(toCC), bold: true, color: "var(--red)" });
+      items.push({ name: "6. Ремонт авто (22-го) — минимум", val: "13 480,00 ₽" });
+    } else if (state.loanDebt > 0) {
+      badge.innerText = "Этап 2: Атака ремонта";
+      badge.className = "badge b-orange";
+      items.push({ name: "5. Кредитка Т-Банк", val: "ЗАКРЫТА ✅", color: "var(--green)" });
+      items.push({ name: "6. Ремонт авто (22-го) — УДАР", val: fmt(attackFlow), bold: true, color: "var(--orange)" });
+    } else {
+      badge.innerText = "Этап 3: Копилка на авто";
+      badge.className = "badge b-green";
+      items.push({ name: "5. Все кредиты Т-Банка", val: "ЗАКРЫТЫ ✅", color: "var(--green)" });
+      items.push({ name: "6. В копилку на Suzuki Jimny", val: fmt(attackFlow), bold: true, color: "var(--green)" });
+    }
+
+    box.innerHTML = items.map(function(i) {
+      return '<div class="plan-item">' +
+        '<span>' + (i.bold ? '<b>' + i.name + '</b>' : i.name) + '</span>' +
+        '<span style="font-weight:700; color:' + (i.color || 'var(--text)') + '">' + i.val + '</span>' +
+        '</div>';
+    }).join('');
   }
 
   function render() {
-    const bonus = state.isBonusMonth ? 75000 : 0;
-    const totalShock = 55943.23 + bonus;
-    const btnBonus = document.getElementById('btn-toggle-bonus');
-    btnBonus.innerText = state.isBonusMonth ? 'Премиальный (230к)' : 'Обычный (155к)';
-    btnBonus.style.background = state.isBonusMonth ? 'rgba(48,209,88,0.25)' : 'rgba(128,128,128,0.18)';
-
-    const stageLabel = document.getElementById('stage-label');
-    const ccLabel = document.getElementById('pay-cc-label');
-    const ccVal = document.getElementById('pay-cc-val');
-    const loanLabel = document.getElementById('pay-loan-label');
-    const loanVal = document.getElementById('pay-loan-val');
-
-    if (state.ccDebt > 0) {
-      stageLabel.innerText = 'Этап 1: Атака кредитки Т-Банк (55%)';
-      ccLabel.innerText = '5. Кредитка Т-Банк (55%)';
-      ccVal.innerText = fmt(totalShock - 13480);
-      loanLabel.innerText = '6. Ремонт авто (22-го числа)';
-      loanVal.innerText = '13 480,00 ₽';
-    } else if (state.loanDebt > 0) {
-      stageLabel.innerText = 'Этап 2: Добиваем ремонт авто (28,08%)';
-      ccLabel.innerText = '5. Кредитка Т-Банк';
-      ccVal.innerText = 'ЗАКРЫТА (0 ₽)';
-      loanLabel.innerText = '6. Ударно в ремонт авто (22-го)';
-      loanVal.innerText = fmt(totalShock);
-    } else {
-      stageLabel.innerText = 'Этап 3: Накопление на Suzuki Jimny';
-      ccLabel.innerText = '5. Все долги Т-Банка';
-      ccVal.innerText = 'ЗАКРЫТЫ (0 ₽)';
-      loanLabel.innerText = '6. В копилку на Jimny';
-      loanVal.innerText = fmt(totalShock);
-    }
+    document.getElementById('btn-mode-norm').className = state.isPremMonth ? 'small sec' : 'small';
+    document.getElementById('btn-mode-prem').className = state.isPremMonth ? 'small' : 'small sec';
+    renderChecklist();
 
     const left = Math.max(0, state.limitMax - state.limitSpent);
     const now = new Date();
@@ -368,12 +386,27 @@
     const loanPct = Math.min(100, Math.max(0, ((state.loanInit - state.loanDebt) / state.loanInit) * 100));
     document.getElementById('loan-bar').style.width = loanPct + '%';
 
+    // Lada Granta
+    const gPaid = Math.min(state.grantaTotal, state.grantaPaid);
+    const gRem = Math.max(0, state.grantaTotal - gPaid);
+    document.getElementById('granta-count').innerText = gPaid + ' из ' + state.grantaTotal + ' платежей';
+    document.getElementById('granta-badge').innerText = gRem > 0 ? ('Осталось ' + gRem) : 'Закрыт ✅';
+    const nextIdx = gPaid - 46;
+    if (gRem > 0 && nextIdx >= 0 && nextIdx < GRANTA_DATES.length) {
+      document.getElementById('granta-next').innerHTML = 'Следующий: <b>№' + (gPaid + 1) + ' (' + GRANTA_DATES[nextIdx] + ')</b> · 14 720,79 ₽';
+    } else if (gRem === 0) {
+      document.getElementById('granta-next').innerHTML = 'Автокредит полностью закрыт!';
+    }
+    const remSum = gRem > 1 ? ((gRem - 1) * 14720.79 + 14720.56) : (gRem === 1 ? 14720.56 : 0);
+    document.getElementById('granta-rem-sum').innerText = fmt(remSum);
+    document.getElementById('granta-bar').style.width = ((gPaid / state.grantaTotal) * 100) + '%';
+
     document.getElementById('jimny-saved').innerText = fmt(state.jimnySaved);
     const jPct = Math.min(100, Math.max(0, (state.jimnySaved / state.jimnyTarget) * 100));
     document.getElementById('jimny-bar').style.width = jPct + '%';
 
     const list = document.getElementById('hist-list');
-    list.innerHTML = state.history.length ? '' : '<div class="label">Пока нет операций</div>';
+    list.innerHTML = state.history.length ? '' : '<div class="label">Пока нет записей</div>';
     state.history.slice().reverse().forEach(function(item) {
       list.innerHTML += '<div class="hist-item">' +
         '<div><b>' + item.title + '</b><br><span class="label">' + item.date + '</span></div>' +
@@ -382,35 +415,56 @@
         '</div></div>';
     });
 
-    document.getElementById('archive-box').value = JSON.stringify(state);
+    document.getElementById('backup-code').value = JSON.stringify(state);
   }
 
   function switchTab(name) {
-    ['dash', 'add', 'hist', 'arch'].forEach(function(t) {
-      document.getElementById('btn-' + t).classList.remove('active');
-      document.getElementById('tab-' + t).style.display = 'none';
+    document.querySelectorAll('.tab').forEach(function(t) {
+      t.classList.toggle('active', t.getAttribute('data-tab') === name);
     });
-    document.getElementById('btn-' + name).classList.add('active');
-    document.getElementById('tab-' + name).style.display = 'block';
-    window.scrollTo(0, 0);
+    document.getElementById('tab-dash').style.display = name === 'dash' ? 'block' : 'none';
+    document.getElementById('tab-add').style.display = name === 'add' ? 'block' : 'none';
+    document.getElementById('tab-hist').style.display = name === 'hist' ? 'block' : 'none';
+    document.getElementById('tab-arch').style.display = name === 'arch' ? 'block' : 'none';
   }
 
-  document.getElementById('btn-dash').addEventListener('click', function() { switchTab('dash'); });
-  document.getElementById('btn-add').addEventListener('click', function() { switchTab('add'); });
-  document.getElementById('btn-hist').addEventListener('click', function() { switchTab('hist'); });
-  document.getElementById('btn-arch').addEventListener('click', function() { switchTab('arch'); });
-
-  document.getElementById('btn-toggle-bonus').addEventListener('click', function() {
-    state.isBonusMonth = !state.isBonusMonth;
-    saveState();
+  document.querySelectorAll('.tab').forEach(function(t) {
+    t.addEventListener('click', function() { switchTab(t.getAttribute('data-tab')); });
   });
 
-  document.getElementById('btn-save-exp').addEventListener('click', function() {
-    const val = parseFloat(document.getElementById('exp-amount').value);
+  document.getElementById('btn-mode-norm').addEventListener('click', function() {
+    state.isPremMonth = false; saveState();
+  });
+  document.getElementById('btn-mode-prem').addEventListener('click', function() {
+    state.isPremMonth = true; saveState();
+  });
+
+  document.getElementById('btn-granta-pay').addEventListener('click', function() {
+    if (state.grantaPaid >= state.grantaTotal) return showToast('Кредит уже закрыт!');
+    state.grantaPaid += 1;
+    state.history.push({
+      type: 'pay',
+      target: 'granta',
+      title: 'Автокредит Granta (платёж №' + state.grantaPaid + ')',
+      amount: 14720.79,
+      date: new Date().toLocaleDateString('ru-RU')
+    });
+    saveState();
+    showToast('Платёж №' + state.grantaPaid + ' отмечен!');
+  });
+
+  document.getElementById('pay-target').addEventListener('change', function() {
+    if (this.value === 'granta' && !document.getElementById('pay-amount').value) {
+      document.getElementById('pay-amount').value = '14720.79';
+    }
+  });
+
+  document.getElementById('btn-add-exp').addEventListener('click', function() {
+    const val = parseFloat(document.getElementById('exp-amount').value.replace(',', '.'));
     const note = document.getElementById('exp-note').value.trim() || 'Расход из лимита';
-    if (!val || val <= 0) { showToast('Введите сумму'); return; }
+    if (!val || val <= 0) return showToast('Введите сумму!');
     state.limitSpent += val;
-    state.history.push({ type: 'exp', target: 'limit', title: note, amount: val, date: new Date().toLocaleDateString('ru-RU') });
+    state.history.push({ type: 'exp', title: note, amount: val, date: new Date().toLocaleDateString('ru-RU') });
     document.getElementById('exp-amount').value = '';
     document.getElementById('exp-note').value = '';
     saveState();
@@ -418,10 +472,11 @@
     switchTab('dash');
   });
 
-  document.getElementById('btn-save-pay').addEventListener('click', function() {
+  document.getElementById('btn-add-pay').addEventListener('click', function() {
     const target = document.getElementById('pay-target').value;
-    const val = parseFloat(document.getElementById('pay-amount').value);
-    if (!val || val <= 0) { showToast('Введите сумму'); return; }
+    let val = parseFloat(document.getElementById('pay-amount').value.replace(',', '.'));
+    if (target === 'granta' && (!val || val <= 0)) val = 14720.79;
+    if (!val || val <= 0) return showToast('Введите сумму!');
     let title = '';
     if (target === 'cc') {
       state.ccDebt = Math.max(0, state.ccDebt - val);
@@ -429,6 +484,9 @@
     } else if (target === 'loan') {
       state.loanDebt = Math.max(0, state.loanDebt - val);
       title = 'Погашение ремонта авто';
+    } else if (target === 'granta') {
+      state.grantaPaid = Math.min(state.grantaTotal, state.grantaPaid + 1);
+      title = 'Автокредит Granta (платёж №' + state.grantaPaid + ')';
     } else {
       state.jimnySaved += val;
       title = 'В копилку на Suzuki Jimny';
@@ -436,12 +494,12 @@
     state.history.push({ type: 'pay', target: target, title: title, amount: val, date: new Date().toLocaleDateString('ru-RU') });
     document.getElementById('pay-amount').value = '';
     saveState();
-    showToast('Прогресс обновлён');
+    showToast('Прогресс обновлён!');
     switchTab('dash');
   });
 
   document.getElementById('btn-undo').addEventListener('click', function() {
-    if (!state.history.length) { showToast('История пуста'); return; }
+    if (!state.history.length) return showToast('История пуста');
     const last = state.history.pop();
     if (last.type === 'exp') {
       state.limitSpent = Math.max(0, state.limitSpent - last.amount);
@@ -449,6 +507,8 @@
       state.ccDebt += last.amount;
     } else if (last.target === 'loan') {
       state.loanDebt += last.amount;
+    } else if (last.target === 'granta') {
+      state.grantaPaid = Math.max(46, state.grantaPaid - 1);
     } else if (last.target === 'jimny') {
       state.jimnySaved = Math.max(0, state.jimnySaved - last.amount);
     }
@@ -459,64 +519,68 @@
   document.getElementById('btn-ask-reset-month').addEventListener('click', function() {
     document.getElementById('box-reset-month').style.display = 'block';
   });
-  document.getElementById('btn-cancel-month').addEventListener('click', function() {
+  document.getElementById('btn-cancel-reset-month').addEventListener('click', function() {
     document.getElementById('box-reset-month').style.display = 'none';
   });
-  document.getElementById('btn-confirm-month').addEventListener('click', function() {
+  document.getElementById('btn-confirm-reset-month').addEventListener('click', function() {
     state.limitSpent = 0;
     document.getElementById('box-reset-month').style.display = 'none';
     saveState();
-    showToast('Лимит месяца обнулён');
+    showToast('Лимит месяца сброшен');
   });
 
   document.getElementById('btn-copy-arch').addEventListener('click', function() {
-    const box = document.getElementById('archive-box');
-    box.select();
+    const el = document.getElementById('backup-code');
+    el.select();
     try {
-      navigator.clipboard.writeText(box.value);
-      showToast('Код архива скопирован');
+      navigator.clipboard.writeText(el.value);
     } catch (e) {
       document.execCommand('copy');
-      showToast('Код скопирован');
     }
+    showToast('Код архива скопирован!');
   });
 
-  document.getElementById('btn-restore-arch').addEventListener('click', function() {
+  document.getElementById('btn-dl-csv').addEventListener('click', function() {
+    let csv = 'Дата;Операция;Тип;Сумма\n';
+    state.history.forEach(function(h) {
+      csv += h.date + ';' + h.title + ';' + (h.type === 'exp' ? 'Расход' : 'Платёж') + ';' + h.amount + '\n';
+    });
+    const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'sanation_archive.csv';
+    a.click();
+  });
+
+  document.getElementById('btn-restore').addEventListener('click', function() {
     try {
-      const parsed = JSON.parse(document.getElementById('archive-box').value.trim());
-      state = Object.assign({}, INIT_STATE, parsed);
-      saveState();
-      showToast('Данные восстановлены');
-      switchTab('dash');
+      const parsed = JSON.parse(document.getElementById('restore-code').value.trim());
+      if (typeof parsed.ccDebt === 'number') {
+        state = Object.assign({}, INIT_STATE, parsed);
+        document.getElementById('restore-code').value = '';
+        saveState();
+        showToast('Данные восстановлены!');
+        switchTab('dash');
+      } else {
+        showToast('Неверный формат кода');
+      }
     } catch (e) {
-      showToast('Ошибка в коде архива');
+      showToast('Ошибка чтения JSON');
     }
   });
 
   document.getElementById('btn-ask-full-reset').addEventListener('click', function() {
     document.getElementById('box-full-reset').style.display = 'block';
   });
-  document.getElementById('btn-cancel-full').addEventListener('click', function() {
+  document.getElementById('btn-cancel-full-reset').addEventListener('click', function() {
     document.getElementById('box-full-reset').style.display = 'none';
   });
-  document.getElementById('btn-confirm-full').addEventListener('click', function() {
+  document.getElementById('btn-confirm-full-reset').addEventListener('click', function() {
     state = JSON.parse(JSON.stringify(INIT_STATE));
     document.getElementById('box-full-reset').style.display = 'none';
     saveState();
-    showToast('Данные сброшены');
+    showToast('Все данные сброшены');
     switchTab('dash');
-  });
-
-  document.getElementById('btn-export-csv').addEventListener('click', function() {
-    let csv = 'Дата;Операция;Тип;Сумма\n';
-    state.history.forEach(function(h) {
-      csv += h.date + ';' + h.title + ';' + (h.type === 'exp' ? 'Расход' : 'Погашение/Взнос') + ';' + h.amount + '\n';
-    });
-    const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'sanation_log.csv';
-    a.click();
   });
 
   loadState();
